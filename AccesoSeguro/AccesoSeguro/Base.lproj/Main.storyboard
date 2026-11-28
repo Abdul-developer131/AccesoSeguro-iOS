@@ -79,7 +79,7 @@
             </objects>
             <point key="canvasLocation" x="139" y="131"/>
         </scene>
-        <!--Carnet View Controller-->
+        <!--Mi QR-->
         <scene sceneID="KR6-4O-uL3">
             <objects>
                 <viewController storyboardIdentifier="CarnetVC" id="rxy-dJ-8EZ" customClass="CarnetViewController" customModule="AccesoSeguro" customModuleProvider="target" sceneMemberID="viewController">
@@ -150,7 +150,7 @@
                             <constraint firstItem="vFW-ZR-Z5e" firstAttribute="trailing" secondItem="hbH-b2-4Bg" secondAttribute="trailing" constant="24" id="vhU-9e-3ZJ"/>
                         </constraints>
                     </view>
-                    <navigationItem key="navigationItem" id="YdI-fu-z0L"/>
+                    <navigationItem key="navigationItem" title="Mi QR" id="YdI-fu-z0L"/>
                     <connections>
                         <outlet property="imgQR" destination="Bt1-o6-qiW" id="QPq-xT-Uii"/>
                         <outlet property="lblEstado" destination="hbH-b2-4Bg" id="c3b-LS-vLq"/>
@@ -211,6 +211,9 @@
                         </constraints>
                     </view>
                     <navigationItem key="navigationItem" title="Historial de Ingresos" id="L4b-n6-VLy"/>
+                    <connections>
+                        <outlet property="tblHistorial" destination="9GC-AN-ESb" id="y6h-wu-Mk5"/>
+                    </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="1PX-4p-Jxy" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
