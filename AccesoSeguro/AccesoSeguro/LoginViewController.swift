@@ -59,7 +59,23 @@ class LoginViewController: UIViewController {
                 }
                 
                 if let data = snapshot?.data(), let rol = data["rol"] as? String{
+                    let estado = data["estado"] as? String ?? "activo"
+                    guard estado == "activo" else{
+                        self.mostrarError("Tu cuenta esta inactiva. Contacta a administración.")
+                        return
+                    }
                     
+                    DispatchQueue.main.async{
+                        if rol == "miembro"{
+                            self.txtContraseña.text = ""
+                            let storyboard = UIStoryboard(name: "Main", bundle: nil)
+                            let carnetVC = storyboard.instantiateViewController(withIdentifier: "CarnetVC")
+                            carnetVC.modalPresentationStyle = .fullScreen
+                            self.present(carnetVC, animated: true)
+                        }else{
+                            self.mostrarError("Rol '\(rol)' valido.")
+                        }
+                    }
                     
                     
                     

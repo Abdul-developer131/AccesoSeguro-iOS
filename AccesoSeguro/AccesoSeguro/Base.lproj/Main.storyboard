@@ -82,7 +82,7 @@
         <!--View Controller-->
         <scene sceneID="KR6-4O-uL3">
             <objects>
-                <viewController id="rxy-dJ-8EZ" sceneMemberID="viewController">
+                <viewController storyboardIdentifier="CarnetVC" id="rxy-dJ-8EZ" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="Hr9-js-6EP">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
