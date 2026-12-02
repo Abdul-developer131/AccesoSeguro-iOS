@@ -1,0 +1,41 @@
+# Pruebas de POST /api/qr
+# Ejecutar con el entorno "local". Contraseña en http-client.private.env.json.
+
+### 1. Iniciar sesión como Ana (miembro, vigente)
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "miembro@accesoseguro.com", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {% client.global.set("tokenAna", response.body.idToken); %}
+
+### 2. QR para Ana -> 201
+POST {{baseUrl}}/api/qr
+Authorization: Bearer {{tokenAna}}
+
+### 3. Iniciar sesión como Julio (portero)
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "seguridad@accesoseguro.com", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {% client.global.set("tokenPortero", response.body.idToken); %}
+
+### 4. QR para el portero -> 403 ROL_NO_PERMITIDO
+POST {{baseUrl}}/api/qr
+Authorization: Bearer {{tokenPortero}}
+
+### 5. Iniciar sesión como Luis (vigencia vencida)
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "luis.paredes@novaandina.test", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {% client.global.set("tokenLuis", response.body.idToken); %}
+
+### 6. QR para Luis -> 403 VIGENCIA_VENCIDA
+POST {{baseUrl}}/api/qr
+Authorization: Bearer {{tokenLuis}}
+
+### 7. Sin token -> 401
+POST {{baseUrl}}/api/qr

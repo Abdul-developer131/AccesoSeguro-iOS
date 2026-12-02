@@ -1,0 +1,43 @@
+# Pruebas de GET /api/me
+# Ejecutar con el entorno "local" (selector arriba del editor).
+# La contraseña de las cuentas de prueba está en http-client.private.env.json,
+# que no se sube al repositorio.
+
+### 1. Iniciar sesión como Ana (miembro@, vigente) y guardar su token
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "miembro@accesoseguro.com", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {% client.global.set("tokenAna", response.body.idToken); %}
+
+### 2. Perfil de Ana -> 200
+GET {{baseUrl}}/api/me
+Authorization: Bearer {{tokenAna}}
+
+### 3. Iniciar sesión como Luis (vigencia vencida)
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "luis.paredes@novaandina.test", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {% client.global.set("tokenLuis", response.body.idToken); %}
+
+### 4. Perfil de Luis -> 403 VIGENCIA_VENCIDA
+GET {{baseUrl}}/api/me
+Authorization: Bearer {{tokenLuis}}
+
+### 5. Iniciar sesión como María (cuenta inactiva)
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "maria.campos@novaandina.test", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {% client.global.set("tokenMaria", response.body.idToken); %}
+
+### 6. Perfil de María -> 403 CUENTA_INACTIVA
+GET {{baseUrl}}/api/me
+Authorization: Bearer {{tokenMaria}}
+
+### 7. Sin token -> 401
+GET {{baseUrl}}/api/me
