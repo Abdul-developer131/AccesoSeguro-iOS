@@ -1,0 +1,127 @@
+# Pruebas de POST /api/accesos/confirmar y /api/accesos/rechazar
+# Ejecutar con el entorno "local". Requiere fotos/ana_min.jpg.
+
+### 1. Iniciar sesión como Ana
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "miembro@accesoseguro.com", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {% client.global.set("tokenAna", response.body.idToken); %}
+
+### 2. Iniciar sesión como Julio (portero)
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "seguridad@accesoseguro.com", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {% client.global.set("tokenPortero", response.body.idToken); %}
+
+### 3. Ana genera el QR A
+POST {{baseUrl}}/api/qr
+Authorization: Bearer {{tokenAna}}
+
+> {% client.global.set("qrA", response.body.token); %}
+
+### 4. Confirmar sin validar -> 409 QR_NO_VALIDADO
+POST {{baseUrl}}/api/accesos/confirmar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "{{qrA}}"}
+
+### 5. Validar el QR A -> 200 VALIDADO
+POST {{baseUrl}}/api/accesos/validar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "{{qrA}}"}
+
+### 6. Confirmar -> 200 INGRESO, yaRegistrado false
+POST {{baseUrl}}/api/accesos/confirmar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "{{qrA}}"}
+
+### 7. Confirmar otra vez (reintento) -> 200 INGRESO, yaRegistrado true, misma hora
+POST {{baseUrl}}/api/accesos/confirmar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "{{qrA}}"}
+
+### 8. Rechazar el mismo QR -> 409 DECISION_DISTINTA
+POST {{baseUrl}}/api/accesos/rechazar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "{{qrA}}"}
+
+### 9. Volver a leer el QR A -> 200 DENEGADO QR_USADO
+POST {{baseUrl}}/api/accesos/validar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "{{qrA}}"}
+
+### 10. Ana genera el QR B
+POST {{baseUrl}}/api/qr
+Authorization: Bearer {{tokenAna}}
+
+> {% client.global.set("qrB", response.body.token); %}
+
+### 11. Validar el QR B -> 200 VALIDADO, ahora con ultimoIngreso (el del paso 6)
+POST {{baseUrl}}/api/accesos/validar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "{{qrB}}"}
+
+### 12. Rechazar con observación -> 200 SUPLANTACION, yaRegistrado false
+POST {{baseUrl}}/api/accesos/rechazar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "{{qrB}}", "observacion": "  La persona no se parece a la foto  "}
+
+### 13. Rechazar otra vez (reintento) -> 200 SUPLANTACION, yaRegistrado true
+POST {{baseUrl}}/api/accesos/rechazar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "{{qrB}}"}
+
+### 14. Confirmar un token que no existe -> 409 QR_NO_ENCONTRADO
+POST {{baseUrl}}/api/accesos/confirmar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "00000000-0000-0000-0000-000000000000"}
+
+### 15. Ana intenta confirmar -> 403 ROL_NO_PERMITIDO
+POST {{baseUrl}}/api/accesos/confirmar
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{"token": "{{qrA}}"}
+
+### 16. Ana genera el QR C (para probar la ventana)
+POST {{baseUrl}}/api/qr
+Authorization: Bearer {{tokenAna}}
+
+> {% client.global.set("qrC", response.body.token); %}
+
+### 17. Validar el QR C -> 200 VALIDADO
+POST {{baseUrl}}/api/accesos/validar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "{{qrC}}"}
+
+### 18. Esperar MÁS DE 2 MINUTOS después del paso 17 y confirmar -> 409 VENTANA_VENCIDA
+POST {{baseUrl}}/api/accesos/confirmar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "{{qrC}}"}

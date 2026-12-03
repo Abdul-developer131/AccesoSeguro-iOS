@@ -86,6 +86,10 @@ public class Usuario {
         return idRol == Rol.ESTUDIANTE || idRol == Rol.DOCENTE || idRol == Rol.PERSONAL;
     }
 
+    public boolean esPortero() {
+        return rol.getId() == Rol.SEGURIDAD;
+    }
+
     /** Vigencia inclusiva: puede entrar mientras hoy (en Lima) no pase la fecha fin (regla 6.1.7). */
     public boolean estaVigente(LocalDate hoyEnLima) {
         return !hoyEnLima.isAfter(fechaFinVigencia);

@@ -35,3 +35,6 @@ build/
 ### Secretos (nunca al repositorio) ###
 *firebase-service-account*.json
 http/http-client.private.env.json
+
+### Fotos de usuarios (datos personales) ###
+fotos/

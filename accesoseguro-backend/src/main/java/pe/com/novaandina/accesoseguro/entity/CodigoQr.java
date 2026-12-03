@@ -79,6 +79,51 @@ public class CodigoQr {
         return qr;
     }
 
+    public boolean estaEmitido() {
+        return estado.getId() == EstadoQr.EMITIDO;
+    }
+
+    public boolean estaValidado() {
+        return estado.getId() == EstadoQr.VALIDADO;
+    }
+
+    public boolean estaConsumido() {
+        return estado.getId() == EstadoQr.CONSUMIDO;
+    }
+
+    /** Vencido desde el instante {@code venceEn} inclusive. */
+    public boolean estaVencido(LocalDateTime ahoraUtc) {
+        return !ahoraUtc.isBefore(venceEn);
+    }
+
+    /** Compara por id: no carga el proxy del portero. */
+    public boolean fueValidadoPor(Usuario portero) {
+        return validadoPor != null && validadoPor.getId().equals(portero.getId());
+    }
+
+    /** Hora límite para confirmar o rechazar después de validar (regla 6.3.6). */
+    public LocalDateTime confirmarAntesDe(long ventanaSegundos) {
+        return validadoEn.plusSeconds(ventanaSegundos);
+    }
+
+    /** EMITIDO -> VALIDADO. Hora y portero van juntos (CHECK chk_codigo_qr_validacion_completa). */
+    public void validar(Usuario portero, EstadoQr validado, LocalDateTime ahoraUtc) {
+        if (!estaEmitido()) {
+            throw new IllegalStateException("Solo un QR EMITIDO se puede validar");
+        }
+        this.estado = validado;
+        this.validadoEn = ahoraUtc;
+        this.validadoPor = portero;
+    }
+
+    /** VALIDADO -> CONSUMIDO, al confirmar o rechazar (regla 6.3.3). */
+    public void consumir(EstadoQr consumido) {
+        if (!estaValidado()) {
+            throw new IllegalStateException("Solo un QR VALIDADO se puede consumir");
+        }
+        this.estado = consumido;
+    }
+
     public Long getId() {
         return id;
     }

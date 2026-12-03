@@ -1,0 +1,88 @@
+# Pruebas de POST /api/accesos/validar
+# Ejecutar con el entorno "local" (selector "Run with" arriba del editor).
+# Requiere la miniatura fotos/ana_min.jpg dentro de accesoseguro-backend.
+
+### 1. Iniciar sesión como Ana (miembro)
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "miembro@accesoseguro.com", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {% client.global.set("tokenAna", response.body.idToken); %}
+
+### 2. Ana genera un QR (se guarda su token)
+POST {{baseUrl}}/api/qr
+Authorization: Bearer {{tokenAna}}
+
+> {% client.global.set("qrAna", response.body.token); %}
+
+### 3. Iniciar sesión como Julio (portero)
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "seguridad@accesoseguro.com", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {% client.global.set("tokenPortero", response.body.idToken); %}
+
+### 4. El portero valida el QR de Ana -> 200 VALIDADO (con foto)
+POST {{baseUrl}}/api/accesos/validar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "{{qrAna}}"}
+
+### 5. El mismo portero lo lee otra vez -> 200 VALIDADO (reenvío, sin evento nuevo)
+POST {{baseUrl}}/api/accesos/validar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "{{qrAna}}"}
+
+### 6. Token que no existe -> 200 DENEGADO QR_INVALIDO
+POST {{baseUrl}}/api/accesos/validar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "https://www.cibertec.edu.pe"}
+
+### 7. Ana intenta validar (no es portero) -> 403 ROL_NO_PERMITIDO
+POST {{baseUrl}}/api/accesos/validar
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{"token": "{{qrAna}}"}
+
+### 8. Sin token en el cuerpo -> 400 SOLICITUD_INVALIDA
+POST {{baseUrl}}/api/accesos/validar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{}
+
+### 9. Iniciar sesión como Diego (vigente, SIN foto en la carpeta)
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "diego.ramos@novaandina.test", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {% client.global.set("tokenDiego", response.body.idToken); %}
+
+### 10. Diego genera un QR
+POST {{baseUrl}}/api/qr
+Authorization: Bearer {{tokenDiego}}
+
+> {% client.global.set("qrDiego", response.body.token); %}
+
+### 11. El portero valida el QR de Diego -> 500 FOTO_NO_DISPONIBLE (el QR sigue EMITIDO)
+POST {{baseUrl}}/api/accesos/validar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "{{qrDiego}}"}
+
+### 12. Esperar más de 60 s después del paso 10 y repetir -> 200 DENEGADO QR_VENCIDO
+POST {{baseUrl}}/api/accesos/validar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "{{qrDiego}}"}

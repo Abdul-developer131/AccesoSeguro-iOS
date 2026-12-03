@@ -1,6 +1,10 @@
 package pe.com.novaandina.accesoseguro.exception;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -11,9 +15,31 @@ import pe.com.novaandina.accesoseguro.dto.ErrorRespuesta;
 @RestControllerAdvice
 public class ManejadorErrores {
 
+    private static final Logger log = LoggerFactory.getLogger(ManejadorErrores.class);
+
     @ExceptionHandler(AccesoDenegadoException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     ErrorRespuesta accesoDenegado(AccesoDenegadoException ex) {
         return new ErrorRespuesta(ex.getMotivo().name(), ex.getMotivo().getMensaje());
+    }
+
+    @ExceptionHandler(ConflictoException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    ErrorRespuesta conflicto(ConflictoException ex) {
+        return new ErrorRespuesta(ex.getConflicto().name(), ex.getConflicto().getMensaje());
+    }
+
+    /** Cuerpo ausente, JSON mal formado o campos obligatorios vacíos. */
+    @ExceptionHandler({ MethodArgumentNotValidException.class, HttpMessageNotReadableException.class })
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    ErrorRespuesta solicitudInvalida(Exception ex) {
+        return new ErrorRespuesta("SOLICITUD_INVALIDA", "La solicitud no tiene el formato esperado.");
+    }
+
+    @ExceptionHandler(FotoNoDisponibleException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    ErrorRespuesta fotoNoDisponible(FotoNoDisponibleException ex) {
+        log.error(ex.getMessage(), ex.getCause());
+        return new ErrorRespuesta("FOTO_NO_DISPONIBLE", "No se pudo cargar la foto del titular. Intenta de nuevo.");
     }
 }
