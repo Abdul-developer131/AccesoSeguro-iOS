@@ -1,94 +1,104 @@
 import UIKit
 import FirebaseAuth
-import FirebaseFirestore
 
 class LoginViewController: UIViewController {
 
-    
     @IBOutlet weak var txtCorreo: UITextField!
-    
+
     @IBOutlet weak var txtContraseña: UITextField!
-    
+
     @IBOutlet weak var lblMensaje: UILabel!
-    
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
 
         lblMensaje.text = ""
         lblMensaje.isHidden = true
+        // Los mensajes de la API son largos: se muestran completos en varias líneas.
+        lblMensaje.numberOfLines = 0
+        lblMensaje.textAlignment = .center
     }
-    
-    private func mostrarError(_ texto: String){
+
+    private func mostrarError(_ texto: String) {
         lblMensaje.text = texto
         lblMensaje.isHidden = false
     }
 
     @IBAction func btnIngresar(_ sender: UIButton) {
         view.endEditing(true)
-        
+
         let correo = txtCorreo.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let contraseña = txtContraseña.text ?? ""
-        
-        guard !correo.isEmpty, !contraseña.isEmpty else{
+
+        guard !correo.isEmpty, !contraseña.isEmpty else {
             mostrarError("Ingresa tu correo y contraseña.")
             return
         }
-        
-        guard correo.contains("@") else{
+
+        guard correo.contains("@") else {
             mostrarError("El formato del correo no es correcto.")
             return
         }
-        
+
         lblMensaje.isHidden = true
-        
-        Auth.auth().signIn(withEmail: correo, password: contraseña){[weak self] authResult, error in
-            guard let self = self else { return }
-            
-            if let error = error {
-                self.mostrarError("Error de acceso: \(error.localizedDescription)")
-                return
-            }
-            
-            guard let uid = authResult?.user.uid else { return }
-            
-            Firestore.firestore().collection("usuarios").document(uid).getDocument() { snapshot, error in
-                if let error = error {
-                    self.mostrarError("Error al leer perfil: \(error.localizedDescription)")
-                    return
-                }
-                
-                if let data = snapshot?.data(), let rol = data["rol"] as? String{
-                    let estado = data["estado"] as? String ?? "activo"
-                    guard estado == "activo" else{                        self.mostrarError("Tu cuenta esta inactiva. Contacta a administración.")
-                        return
-                    }
-                    
-                    DispatchQueue.main.async{
-                        if rol == "miembro"{
-                            self.txtContraseña.text = ""
-                            let storyboard = UIStoryboard(name: "Main", bundle: nil)
-                            let carnetNavVC = storyboard.instantiateViewController(withIdentifier: "CarnetNavVC")
-                            carnetNavVC.modalPresentationStyle = .fullScreen
-                            self.present(carnetNavVC, animated: true)
-                        }else{
-                            self.mostrarError("Rol '\(rol)' valido.")
-                        }
-                    }
-                    
-                    
-                    
-                }else{
-                    self.mostrarError("El usuario no tiene un perfil asignado.")
-                }
-            }
+        sender.isEnabled = false  // evita dos inicios de sesión a la vez
+
+        Task {
+            await iniciarSesion(correo: correo, contraseña: contraseña)
+            sender.isEnabled = true
         }
     }
-    
-    //metodo propio de UIViewController
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?){
-        //ocualta el teclado al pulsar un espacio vacio de la pantalla
+
+    private func iniciarSesion(correo: String, contraseña: String) async {
+        // 1. Firebase comprueba el correo y la contraseña: dice QUIÉN es (autenticación).
+        do {
+            _ = try await Auth.auth().signIn(withEmail: correo, password: contraseña)
+        } catch {
+            mostrarError("Error de acceso: \(error.localizedDescription)")
+            return
+        }
+
+        // 2. La API decide si PUEDE usar la app y con qué rol (autorización, regla 6.1.2).
+        do {
+            let perfil = try await APIClient.shared.perfil()
+            txtContraseña.text = ""
+
+            if perfil.esMiembro {
+                abrirCarnet(con: perfil)
+            } else if perfil.esPortero {
+                cerrarSesion()
+                mostrarError("La pantalla del portero aún no está disponible.")
+            } else {
+                cerrarSesion()
+                mostrarError("Esta cuenta se usa en el portal web, no en la app.")
+            }
+        } catch {
+            // Sin un perfil válido (no registrada, inactiva, vencida o sin servidor)
+            // la sesión de Firebase no se queda abierta (regla 6.1.5).
+            cerrarSesion()
+            mostrarError(error.localizedDescription)
+        }
+    }
+
+    private func abrirCarnet(con perfil: Perfil) {
+        let storyboard = UIStoryboard(name: "Main", bundle: nil)
+        let carnetNavVC = storyboard.instantiateViewController(withIdentifier: "CarnetNavVC")
+        // Se entrega el perfil al carnet para no pedir /api/me dos veces.
+        if let nav = carnetNavVC as? UINavigationController,
+           let carnet = nav.viewControllers.first as? CarnetViewController {
+            carnet.perfil = perfil
+        }
+        carnetNavVC.modalPresentationStyle = .fullScreen
+        present(carnetNavVC, animated: true)
+    }
+
+    private func cerrarSesion() {
+        try? Auth.auth().signOut()
+    }
+
+    // método propio de UIViewController
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        // oculta el teclado al pulsar un espacio vacío de la pantalla
         view.endEditing(true)
     }
-    
 }
