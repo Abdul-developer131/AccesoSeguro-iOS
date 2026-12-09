@@ -15,10 +15,13 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 /**
  * QR de un solo uso emitido por el servidor (sección 9.2, regla 6.2).
+ * Es el carnet de un miembro (vence en segundos) o el QR de un pase de visitante
+ * (vence al final del día de la visita); nunca ambos (CHECK chk_codigo_qr_dueno_o_pase).
  * Solo guarda un token opaco; los tiempos van en UTC (sección 9.5).
  */
 @Entity
@@ -35,9 +38,15 @@ public class CodigoQr {
     @JdbcTypeCode(SqlTypes.CHAR)
     private String token;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "usuario_id", nullable = false)
+    /** Dueño, si es el carnet de un miembro; nulo si es de un pase. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id")
     private Usuario usuario;
+
+    /** Pase, si es de un visitante; nulo si es el carnet de un miembro. */
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "pase_visitante_id", unique = true)
+    private PaseVisitante pase;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "estado_qr_id", nullable = false)
@@ -77,6 +86,26 @@ public class CodigoQr {
         qr.generadoEn = ahoraUtc.truncatedTo(ChronoUnit.MILLIS);
         qr.venceEn = qr.generadoEn.plusSeconds(vigenciaSegundos);
         return qr;
+    }
+
+    /**
+     * QR de un pase aprobado: vale hasta el fin del día de la visita (regla 6.5.2).
+     *
+     * @param venceEnUtc fin del día de la visita en Lima, expresado en UTC
+     */
+    public static CodigoQr emitirParaPase(PaseVisitante pase, EstadoQr emitido, LocalDateTime ahoraUtc,
+            LocalDateTime venceEnUtc) {
+        CodigoQr qr = new CodigoQr();
+        qr.token = UUID.randomUUID().toString();
+        qr.pase = pase;
+        qr.estado = emitido;
+        qr.generadoEn = ahoraUtc.truncatedTo(ChronoUnit.MILLIS);
+        qr.venceEn = venceEnUtc;
+        return qr;
+    }
+
+    public boolean esDeVisitante() {
+        return pase != null;
     }
 
     public boolean estaEmitido() {
@@ -134,6 +163,10 @@ public class CodigoQr {
 
     public Usuario getUsuario() {
         return usuario;
+    }
+
+    public PaseVisitante getPase() {
+        return pase;
     }
 
     public EstadoQr getEstado() {

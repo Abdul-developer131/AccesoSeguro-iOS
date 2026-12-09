@@ -1,5 +1,5 @@
 -- =====================================================================
--- AccesoSeguro · Datos de prueba (entrega del 50 %)
+-- AccesoSeguro · Datos de prueba
 -- Ejecutar después de 01_esquema.sql.
 --
 -- Antes de ejecutar:
@@ -73,4 +73,65 @@ VALUES
   ('UID_PERSONAL_TERC', 'jose.lazo@novaandina.test', NULL, 'José', 'Lazo Arias',
    1, '44567890', 3, 1, CURDATE() + INTERVAL 30 DAY, 'fotos/jose.jpg');
 
--- Los QR y los eventos los genera la API; no se precargan.
+-- ---------------------------------------------------------------------
+-- Pases de visitante (sección 6.5)
+-- Fechas en hora de Lima (UTC-5, sin horario de verano), calculadas a
+-- partir de UTC: CURDATE() daría la fecha UTC, que después de las 19:00
+-- de Lima ya es el día siguiente. Son relativas al día de ejecución.
+-- Los pases aprobados llevan su QR con un token fijo para poder
+-- probarlos desde http/pases.http sin el portal.
+-- ---------------------------------------------------------------------
+
+SET @ana   = (SELECT id FROM usuario WHERE correo = 'miembro@accesoseguro.com');
+SET @admin = (SELECT id FROM usuario WHERE correo = 'admin@novaandina.test');
+SET @ahora = UTC_TIMESTAMP(3);
+SET @hoy   = DATE(@ahora - INTERVAL 5 HOUR);   -- hoy en Lima
+-- Fin del día de la visita en Lima, expresado en UTC (00:00 del día siguiente en Lima = 05:00 UTC)
+SET @fin_hoy    = TIMESTAMP(@hoy + INTERVAL 1 DAY) + INTERVAL 5 HOUR;
+SET @fin_manana = TIMESTAMP(@hoy + INTERVAL 2 DAY) + INTERVAL 5 HOUR;
+
+-- Ids de catálogo: estado_pase 1 PENDIENTE, 2 APROBADO, 3 RECHAZADO, 4 ANULADO
+
+-- 1. Invitado de Ana, pendiente para hoy: se aprueba en el portal durante la demo
+INSERT INTO pase_visitante
+  (nombres, apellidos, tipo_documento_id, numero_documento, motivo, fecha_visita,
+   estado_pase_id, registrado_por, registrado_en)
+VALUES ('Rosa', 'Medina Paz', 1, '08123456', 'Feria de proyectos del ciclo', @hoy,
+        1, @ana, @ahora);
+
+-- 2. Invitado de Ana, aprobado para hoy (QR válido hoy)
+INSERT INTO pase_visitante
+  (nombres, apellidos, tipo_documento_id, numero_documento, motivo, fecha_visita,
+   estado_pase_id, registrado_por, registrado_en, revisado_por, revisado_en)
+VALUES ('Carlos', 'Torres Medina', 1, '75123456', 'Feria de proyectos del ciclo', @hoy,
+        2, @ana, @ahora, @admin, @ahora);
+INSERT INTO codigo_qr (token, pase_visitante_id, generado_en, vence_en)
+VALUES ('c0a1b2c3-0001-4000-8000-000000000001', LAST_INSERT_ID(), @ahora, @fin_hoy);
+
+-- 3. Invitado de Ana, aprobado para mañana (hoy se deniega: PASE_FUERA_DE_FECHA)
+INSERT INTO pase_visitante
+  (nombres, apellidos, tipo_documento_id, numero_documento, motivo, fecha_visita,
+   estado_pase_id, registrado_por, registrado_en, revisado_por, revisado_en)
+VALUES ('Lucía', 'Torres Medina', 1, '76123456', 'Ceremonia de premiación', @hoy + INTERVAL 1 DAY,
+        2, @ana, @ahora, @admin, @ahora);
+INSERT INTO codigo_qr (token, pase_visitante_id, generado_en, vence_en)
+VALUES ('c0a1b2c3-0002-4000-8000-000000000002', LAST_INSERT_ID(), @ahora, @fin_manana);
+
+-- 4. Invitado de Ana, rechazado
+INSERT INTO pase_visitante
+  (nombres, apellidos, tipo_documento_id, numero_documento, motivo, fecha_visita,
+   estado_pase_id, registrado_por, registrado_en, revisado_por, revisado_en, motivo_rechazo)
+VALUES ('Jorge', 'Medina Paz', 1, '09123456', 'Visita al laboratorio', @hoy + INTERVAL 3 DAY,
+        3, @ana, @ahora, @admin, @ahora, 'No hay ninguna actividad programada para ese día.');
+
+-- 5. Visitante externo, creado por el administrador (nace aprobado)
+INSERT INTO pase_visitante
+  (nombres, apellidos, tipo_documento_id, numero_documento, empresa, motivo, fecha_visita,
+   estado_pase_id, registrado_por, registrado_en, revisado_por, revisado_en)
+VALUES ('Raúl', 'Quispe Mamani', 1, '45123456', 'Refrigeración Andina S.A.C.',
+        'Mantenimiento del aire acondicionado del laboratorio 3', @hoy,
+        2, @admin, @ahora, @admin, @ahora);
+INSERT INTO codigo_qr (token, pase_visitante_id, generado_en, vence_en)
+VALUES ('c0a1b2c3-0003-4000-8000-000000000003', LAST_INSERT_ID(), @ahora, @fin_hoy);
+
+-- Los QR de los miembros y los eventos los genera la API; no se precargan.

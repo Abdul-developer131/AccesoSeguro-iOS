@@ -1,0 +1,153 @@
+# Pruebas de los pases de visitante (sección 6.5)
+# Ejecutar con el entorno "local", con la BD recién cargada (01 y 02), en orden.
+# Los tokens c0a1b2c3-... son los QR de los pases aprobados de 02_datos_prueba.sql.
+
+### 1. Iniciar sesión como Ana (miembro) y calcular las fechas en hora de Lima
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "miembro@accesoseguro.com", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {%
+    client.global.set("tokenAna", response.body.idToken);
+    // Lima es UTC-5 todo el año: se resta 5 horas y se toma la fecha
+    const dia = (n) => new Date(Date.now() - 5 * 3600 * 1000 + n * 86400 * 1000).toISOString().slice(0, 10);
+    client.global.set("ayer", dia(-1));
+    client.global.set("hoy", dia(0));
+    client.global.set("en31dias", dia(31));
+%}
+
+### 2. Mis invitaciones -> 200 con 4 pases, de la fecha más lejana a la más cercana:
+###    Jorge (rechazado, con motivoRechazo), Lucía (aprobado, mañana, con qr),
+###    Carlos (aprobado, hoy, con qr) y Rosa (pendiente). No incluye el del externo.
+GET {{baseUrl}}/api/pases
+Authorization: Bearer {{tokenAna}}
+
+### 3. Invitar para hoy -> 201 PENDIENTE (es el 3.º de hoy: Rosa y Carlos ya cuentan)
+POST {{baseUrl}}/api/pases
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{"nombres": "  Elena   ", "apellidos": "Torres   Paz", "tipoDocumentoId": 1, "numeroDocumento": "77123456",
+ "motivo": "Feria de proyectos del ciclo", "fechaVisita": "{{hoy}}"}
+
+> {% client.global.set("paseNuevo", response.body.id); %}
+
+### 4. Un 4.º pase para hoy -> 409 LIMITE_PASES
+POST {{baseUrl}}/api/pases
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{"nombres": "Mario", "apellidos": "Paz Rojas", "tipoDocumentoId": 1, "numeroDocumento": "78123456",
+ "motivo": "Feria de proyectos del ciclo", "fechaVisita": "{{hoy}}"}
+
+### 5. Fecha pasada -> 400 FECHA_VISITA_INVALIDA
+POST {{baseUrl}}/api/pases
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{"nombres": "Mario", "apellidos": "Paz Rojas", "tipoDocumentoId": 1, "numeroDocumento": "78123456",
+ "motivo": "Visita", "fechaVisita": "{{ayer}}"}
+
+### 6. Más de 30 días adelante -> 400 FECHA_VISITA_INVALIDA
+POST {{baseUrl}}/api/pases
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{"nombres": "Mario", "apellidos": "Paz Rojas", "tipoDocumentoId": 1, "numeroDocumento": "78123456",
+ "motivo": "Visita", "fechaVisita": "{{en31dias}}"}
+
+### 7. DNI con 7 dígitos -> 400 DOCUMENTO_INVALIDO
+POST {{baseUrl}}/api/pases
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{"nombres": "Mario", "apellidos": "Paz Rojas", "tipoDocumentoId": 1, "numeroDocumento": "7812345",
+ "motivo": "Visita", "fechaVisita": "{{hoy}}"}
+
+### 8. Tipo de documento inexistente -> 400 TIPO_DOCUMENTO_INVALIDO
+POST {{baseUrl}}/api/pases
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{"nombres": "Mario", "apellidos": "Paz Rojas", "tipoDocumentoId": 9, "numeroDocumento": "78123456",
+ "motivo": "Visita", "fechaVisita": "{{hoy}}"}
+
+### 9. Sin nombres -> 400 SOLICITUD_INVALIDA
+POST {{baseUrl}}/api/pases
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{"apellidos": "Paz Rojas", "tipoDocumentoId": 1, "numeroDocumento": "78123456",
+ "motivo": "Visita", "fechaVisita": "{{hoy}}"}
+
+### 10. Anular el pase de la petición 3 -> 200 ANULADO (libera el cupo de hoy)
+POST {{baseUrl}}/api/pases/{{paseNuevo}}/anular
+Authorization: Bearer {{tokenAna}}
+
+### 11. Anularlo otra vez -> 409 PASE_NO_ANULABLE
+POST {{baseUrl}}/api/pases/{{paseNuevo}}/anular
+Authorization: Bearer {{tokenAna}}
+
+### 12. Anular un pase que no existe -> 409 PASE_NO_ENCONTRADO
+POST {{baseUrl}}/api/pases/99999/anular
+Authorization: Bearer {{tokenAna}}
+
+### 13. Iniciar sesión como Julio (portero)
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "seguridad@accesoseguro.com", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {% client.global.set("tokenPortero", response.body.idToken); %}
+
+### 14. El portero no puede invitar -> 403 ROL_NO_PERMITIDO
+GET {{baseUrl}}/api/pases
+Authorization: Bearer {{tokenPortero}}
+
+### 15. Validar el pase de Carlos (hoy) -> 200 VALIDADO, tipo VISITANTE,
+###     con documento y responsable Ana; sin foto
+POST {{baseUrl}}/api/accesos/validar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "c0a1b2c3-0001-4000-8000-000000000001"}
+
+### 16. Confirmar el ingreso de Carlos -> 200 INGRESO
+POST {{baseUrl}}/api/accesos/confirmar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "c0a1b2c3-0001-4000-8000-000000000001"}
+
+### 17. El mismo pase otra vez -> 200 DENEGADO QR_USADO
+POST {{baseUrl}}/api/accesos/validar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "c0a1b2c3-0001-4000-8000-000000000001"}
+
+### 18. Pase de Lucía (es para mañana) -> 200 DENEGADO PASE_FUERA_DE_FECHA
+POST {{baseUrl}}/api/accesos/validar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "c0a1b2c3-0002-4000-8000-000000000002"}
+
+### 19. Pase del externo -> 200 VALIDADO, tipo VISITANTE, con empresa y responsable Carmen (admin)
+POST {{baseUrl}}/api/accesos/validar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "c0a1b2c3-0003-4000-8000-000000000003"}
+
+### 20. Rechazar al externo (el DNI no coincide) -> 200 SUPLANTACION
+POST {{baseUrl}}/api/accesos/rechazar
+Authorization: Bearer {{tokenPortero}}
+Content-Type: application/json
+
+{"token": "c0a1b2c3-0003-4000-8000-000000000003", "observacion": "El DNI no coincide con el pase"}
+
+### 21. Mis invitaciones otra vez (como Ana) -> Carlos con "usado": true; Elena ANULADO
+GET {{baseUrl}}/api/pases
+Authorization: Bearer {{tokenAna}}

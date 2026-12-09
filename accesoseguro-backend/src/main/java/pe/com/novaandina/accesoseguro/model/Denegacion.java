@@ -11,7 +11,9 @@ public enum Denegacion {
     QR_USADO(3, "Este QR ya fue usado."),
     CUENTA_INACTIVA(4, "La cuenta está inactiva. Debe acercarse a administración."),
     VIGENCIA_VENCIDA(5, "La matrícula o el contrato no está vigente. Debe acercarse a administración."),
-    SUPLANTACION(6, "Acceso rechazado: la persona no coincide con la foto.");
+    SUPLANTACION(6, "Acceso rechazado: la persona no coincide con la foto."),
+    PASE_FUERA_DE_FECHA(7, "El pase es para otro día. Solo vale en la fecha de la visita."),
+    RESPONSABLE_NO_HABILITADO(8, "Quien registró el pase ya no está habilitado. El pase no es válido.");
 
     private final short id;
     private final String mensaje;

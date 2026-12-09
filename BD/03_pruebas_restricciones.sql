@@ -58,6 +58,12 @@ VALUES ('11111111-1111-4111-8111-111111111111', @ana, 2,
         NOW(3), NOW(3) + INTERVAL 60 SECOND, NOW(3), @portero);
 SET @qr = LAST_INSERT_ID();
 
+-- Pase de apoyo, pendiente, de Ana
+INSERT INTO pase_visitante (nombres, apellidos, tipo_documento_id, numero_documento, motivo,
+                            fecha_visita, registrado_por, registrado_en)
+VALUES ('Prueba', 'Apoyo', 1, '70000099', 'Prueba', CURDATE(), @ana, NOW(3));
+SET @pase = LAST_INSERT_ID();
+
 -- Casos (A: deben fallar; B: deben funcionar)
 CALL probar('A1', 'Rol inexistente', 1452,
   'INSERT INTO usuario (firebase_uid, correo, nombres, apellidos, tipo_documento_id, numero_documento, rol_id, fecha_fin_vigencia, foto_ruta) VALUES (''UID_X1'', ''x1@novaandina.test'', ''X'', ''X'', 1, ''70000001'', 9, CURDATE(), ''fotos/x.jpg'')');
@@ -94,19 +100,41 @@ CALL probar('B3', 'Token inexistente', 0,
 CALL probar('B4', 'Suplantacion con observacion', 0,
   'INSERT INTO evento_acceso (codigo_qr_id, portero_id, motivo_denegacion_id, observacion, validado_en, registrado_en) VALUES (@qr, @portero, 6, ''La persona no coincide con la foto'', NOW(3), NOW(3) + INTERVAL 3 SECOND)');
 
+CALL probar('A14', 'QR sin miembro ni pase', 3819,
+  'INSERT INTO codigo_qr (token, generado_en, vence_en) VALUES (''55555555-5555-4555-8555-555555555555'', NOW(3), NOW(3) + INTERVAL 60 SECOND)');
+CALL probar('A15', 'QR con miembro y pase a la vez', 3819,
+  'INSERT INTO codigo_qr (token, usuario_id, pase_visitante_id, generado_en, vence_en) VALUES (''66666666-6666-4666-8666-666666666666'', @ana, @pase, NOW(3), NOW(3) + INTERVAL 60 SECOND)');
+CALL probar('A16', 'Pase aprobado sin revision', 3819,
+  'UPDATE pase_visitante SET estado_pase_id = 2 WHERE id = @pase');
+CALL probar('A17', 'Pase rechazado sin motivo', 3819,
+  'UPDATE pase_visitante SET estado_pase_id = 3, revisado_por = @ana, revisado_en = NOW(3) WHERE id = @pase');
+CALL probar('A18', 'Motivo de rechazo en un pase aprobado', 3819,
+  'UPDATE pase_visitante SET estado_pase_id = 2, revisado_por = @ana, revisado_en = NOW(3), motivo_rechazo = ''x'' WHERE id = @pase');
+CALL probar('A19', 'Pase pendiente con revision', 3819,
+  'UPDATE pase_visitante SET revisado_por = @ana, revisado_en = NOW(3) WHERE id = @pase');
+CALL probar('A20', 'Estado de pase inexistente', 1452,
+  'UPDATE pase_visitante SET estado_pase_id = 9 WHERE id = @pase');
+CALL probar('B5', 'QR de un pase de visitante', 0,
+  'INSERT INTO codigo_qr (token, pase_visitante_id, generado_en, vence_en) VALUES (''77777777-7777-4777-8777-777777777777'', @pase, NOW(3), NOW(3) + INTERVAL 1 DAY)');
+CALL probar('A21', 'Segundo QR para el mismo pase', 1062,
+  'INSERT INTO codigo_qr (token, pase_visitante_id, generado_en, vence_en) VALUES (''88888888-8888-4888-8888-888888888888'', @pase, NOW(3), NOW(3) + INTERVAL 1 DAY)');
+CALL probar('B6', 'Anular un pase pendiente', 0,
+  'UPDATE pase_visitante SET estado_pase_id = 4 WHERE id = @pase');
+
 -- Resultado 1: tabla de casos (todas las filas deben decir OK)
 SELECT caso, descripcion, esperado, obtenido, resultado, mensaje
 FROM resultado_prueba;
 
 -- Resultado 2: eventos insertados por los casos B, con su titular
--- (EVENTO -> CODIGO_QR -> USUARIO)
+-- (EVENTO -> CODIGO_QR -> USUARIO, o -> PASE_VISITANTE si es un visitante)
 SELECT e.id,
        COALESCE(m.nombre, 'INGRESO')                                  AS resultado,
-       u.nombres                                                      AS titular,
+       COALESCE(u.nombres, p.nombres)                                 AS titular,
        TIMESTAMPDIFF(MICROSECOND, e.validado_en, e.registrado_en) / 1e6 AS segundos
 FROM evento_acceso e
 LEFT JOIN codigo_qr q         ON q.id = e.codigo_qr_id
 LEFT JOIN usuario u           ON u.id = q.usuario_id
+LEFT JOIN pase_visitante p    ON p.id = q.pase_visitante_id
 LEFT JOIN motivo_denegacion m ON m.id = e.motivo_denegacion_id
 ORDER BY e.id;
 

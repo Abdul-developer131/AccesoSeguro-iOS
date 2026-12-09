@@ -1,6 +1,6 @@
 -- =====================================================================
 -- AccesoSeguro · Esquema de base de datos (MySQL 8.0.16 o superior)
--- Fuente: documentación del proyecto, sección 9 (versión 1.3)
+-- Fuente: documentación del proyecto, secciones 9 y 9.7 (versión 2.0)
 --
 -- Notas:
 -- * Requiere MySQL 8.0.16+ para que las restricciones CHECK se apliquen.
@@ -62,6 +62,13 @@ CREATE TABLE motivo_denegacion (
   CONSTRAINT uk_motivo_denegacion_nombre UNIQUE (nombre)
 ) ENGINE = InnoDB;
 
+CREATE TABLE estado_pase (
+  id     TINYINT UNSIGNED NOT NULL,
+  nombre VARCHAR(30)      NOT NULL,
+  CONSTRAINT pk_estado_pase PRIMARY KEY (id),
+  CONSTRAINT uk_estado_pase_nombre UNIQUE (nombre)
+) ENGINE = InnoDB;
+
 INSERT INTO rol (id, nombre) VALUES
   (1, 'ESTUDIANTE'),
   (2, 'DOCENTE'),
@@ -90,7 +97,15 @@ INSERT INTO motivo_denegacion (id, nombre) VALUES
   (3, 'QR_USADO'),
   (4, 'CUENTA_INACTIVA'),
   (5, 'VIGENCIA_VENCIDA'),
-  (6, 'SUPLANTACION');
+  (6, 'SUPLANTACION'),
+  (7, 'PASE_FUERA_DE_FECHA'),        -- pase de visitante usado antes del día de la visita
+  (8, 'RESPONSABLE_NO_HABILITADO');  -- quien registró el pase está inactivo o no vigente
+
+INSERT INTO estado_pase (id, nombre) VALUES
+  (1, 'PENDIENTE'),   -- lo solicitó un miembro; espera al administrador
+  (2, 'APROBADO'),    -- tiene su QR (el pase de un externo nace aprobado)
+  (3, 'RECHAZADO'),   -- con motivo de rechazo
+  (4, 'ANULADO');     -- el invitante lo anuló mientras estaba pendiente
 
 -- ---------------------------------------------------------------------
 -- usuario
@@ -130,13 +145,64 @@ CREATE TABLE usuario (
 CREATE INDEX idx_usuario_documento ON usuario (tipo_documento_id, numero_documento);
 
 -- ---------------------------------------------------------------------
--- codigo_qr
+-- pase_visitante (sección 6.5): autoriza el ingreso de una persona sin
+-- cuenta. Lo solicita un miembro (invitado) o lo crea el administrador
+-- (externo de una empresa). Es nominal: el portero compara nombre y
+-- documento con el DNI físico.
+-- ---------------------------------------------------------------------
+
+CREATE TABLE pase_visitante (
+  id                INT UNSIGNED     NOT NULL AUTO_INCREMENT,
+  nombres           VARCHAR(80)      NOT NULL,
+  apellidos         VARCHAR(80)      NOT NULL,
+  tipo_documento_id TINYINT UNSIGNED NOT NULL,
+  numero_documento  VARCHAR(15)      NOT NULL,
+  empresa           VARCHAR(100)     NULL,      -- solo visitantes externos
+  motivo            VARCHAR(255)     NOT NULL,
+  fecha_visita      DATE             NOT NULL,  -- día de la visita en hora de Lima
+  estado_pase_id    TINYINT UNSIGNED NOT NULL DEFAULT 1,  -- PENDIENTE
+  registrado_por    INT UNSIGNED     NOT NULL,  -- miembro (invitado) o administrador (externo); lo valida la API
+  registrado_en     DATETIME(3)      NOT NULL,
+  revisado_por      INT UNSIGNED     NULL,      -- administrador que aprobó o rechazó
+  revisado_en       DATETIME(3)      NULL,
+  motivo_rechazo    VARCHAR(255)     NULL,
+  CONSTRAINT pk_pase_visitante PRIMARY KEY (id),
+  CONSTRAINT fk_pase_tipo_documento
+    FOREIGN KEY (tipo_documento_id) REFERENCES tipo_documento (id),
+  CONSTRAINT fk_pase_estado_pase
+    FOREIGN KEY (estado_pase_id) REFERENCES estado_pase (id),
+  CONSTRAINT fk_pase_registrado_por
+    FOREIGN KEY (registrado_por) REFERENCES usuario (id),
+  CONSTRAINT fk_pase_revisado_por
+    FOREIGN KEY (revisado_por) REFERENCES usuario (id),
+  -- Hora y administrador de la revisión van juntos
+  CONSTRAINT chk_pase_revision_completa
+    CHECK ((revisado_en IS NULL) = (revisado_por IS NULL)),
+  -- Solo un pase APROBADO (2) o RECHAZADO (3) tiene revisión
+  CONSTRAINT chk_pase_estado_revision
+    CHECK ((estado_pase_id IN (2, 3)) = (revisado_en IS NOT NULL)),
+  -- Rechazar exige un motivo, y solo un pase rechazado lo lleva
+  CONSTRAINT chk_pase_motivo_rechazo
+    CHECK ((estado_pase_id = 3) = (motivo_rechazo IS NOT NULL)),
+  -- La revisión no puede ser anterior al registro
+  CONSTRAINT chk_pase_tiempos
+    CHECK (revisado_en IS NULL OR revisado_en >= registrado_en)
+) ENGINE = InnoDB;
+
+-- Límite de 3 pases por invitante y día (regla 6.5.4) y "Mis invitaciones";
+-- también sirve como índice de la FK de registrado_por.
+CREATE INDEX idx_pase_registrado_por_fecha ON pase_visitante (registrado_por, fecha_visita);
+
+-- ---------------------------------------------------------------------
+-- codigo_qr: el carnet de un miembro (dura segundos) o el QR de un
+-- pase de visitante (vale hasta el fin del día de la visita)
 -- ---------------------------------------------------------------------
 
 CREATE TABLE codigo_qr (
   id           BIGINT UNSIGNED  NOT NULL AUTO_INCREMENT,
   token        CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,  -- UUID aleatorio
-  usuario_id   INT UNSIGNED     NOT NULL,             -- dueño (miembro; lo valida la API)
+  usuario_id   INT UNSIGNED     NULL,                 -- dueño, si es el carnet de un miembro (lo valida la API)
+  pase_visitante_id INT UNSIGNED NULL,                -- o el pase, si es de un visitante
   estado_qr_id TINYINT UNSIGNED NOT NULL DEFAULT 1,   -- EMITIDO
   generado_en  DATETIME(3)      NOT NULL,
   vence_en     DATETIME(3)      NOT NULL,
@@ -144,12 +210,18 @@ CREATE TABLE codigo_qr (
   validado_por INT UNSIGNED     NULL,                 -- portero (rol seguridad; lo valida la API)
   CONSTRAINT pk_codigo_qr PRIMARY KEY (id),
   CONSTRAINT uk_codigo_qr_token UNIQUE (token),
+  CONSTRAINT uk_codigo_qr_pase UNIQUE (pase_visitante_id),  -- un pase tiene un solo QR
   CONSTRAINT fk_codigo_qr_usuario
     FOREIGN KEY (usuario_id) REFERENCES usuario (id),
+  CONSTRAINT fk_codigo_qr_pase
+    FOREIGN KEY (pase_visitante_id) REFERENCES pase_visitante (id),
   CONSTRAINT fk_codigo_qr_estado_qr
     FOREIGN KEY (estado_qr_id) REFERENCES estado_qr (id),
   CONSTRAINT fk_codigo_qr_validado_por
     FOREIGN KEY (validado_por) REFERENCES usuario (id),
+  -- Exactamente uno: el miembro dueño o el pase del visitante
+  CONSTRAINT chk_codigo_qr_dueno_o_pase
+    CHECK ((usuario_id IS NULL) <> (pase_visitante_id IS NULL)),
   -- El QR vence después de generarse
   CONSTRAINT chk_codigo_qr_vencimiento CHECK (vence_en > generado_en),
   -- Hora y portero de validación van juntos

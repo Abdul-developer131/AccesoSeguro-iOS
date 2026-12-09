@@ -17,6 +17,7 @@ import pe.com.novaandina.accesoseguro.dto.ValidacionRespuesta;
 import pe.com.novaandina.accesoseguro.entity.CodigoQr;
 import pe.com.novaandina.accesoseguro.entity.EstadoQr;
 import pe.com.novaandina.accesoseguro.entity.EventoAcceso;
+import pe.com.novaandina.accesoseguro.entity.PaseVisitante;
 import pe.com.novaandina.accesoseguro.entity.Usuario;
 import pe.com.novaandina.accesoseguro.exception.AccesoDenegadoException;
 import pe.com.novaandina.accesoseguro.exception.Conflicto;
@@ -90,13 +91,26 @@ public class AccesoService {
         if (qr.estaVencido(ahora)) {
             return denegar(qr, portero, Denegacion.QR_VENCIDO, ahora);
         }
-        Usuario titular = qr.getUsuario();
-        if (!titular.estaActivo()) {
-            return denegar(qr, portero, Denegacion.CUENTA_INACTIVA, ahora);
-        }
         LocalDate hoyEnLima = LocalDate.now(reloj.withZone(TiempoConfig.ZONA_LIMA));
-        if (!titular.estaVigente(hoyEnLima)) {
-            return denegar(qr, portero, Denegacion.VIGENCIA_VENCIDA, ahora);
+        if (qr.esDeVisitante()) {
+            // Pase de visitante (regla 6.5): después del día de la visita ya cayó en QR_VENCIDO.
+            PaseVisitante pase = qr.getPase();
+            if (hoyEnLima.isBefore(pase.getFechaVisita())) {
+                return denegar(qr, portero, Denegacion.PASE_FUERA_DE_FECHA, ahora);
+            }
+            // El pase deja de valer si quien lo registró ya no está habilitado (regla 6.5.6).
+            Usuario responsable = pase.getRegistradoPor();
+            if (!responsable.estaActivo() || !responsable.estaVigente(hoyEnLima)) {
+                return denegar(qr, portero, Denegacion.RESPONSABLE_NO_HABILITADO, ahora);
+            }
+        } else {
+            Usuario titular = qr.getUsuario();
+            if (!titular.estaActivo()) {
+                return denegar(qr, portero, Denegacion.CUENTA_INACTIVA, ahora);
+            }
+            if (!titular.estaVigente(hoyEnLima)) {
+                return denegar(qr, portero, Denegacion.VIGENCIA_VENCIDA, ahora);
+            }
         }
 
         qr.validar(portero, estados.getReferenceById(EstadoQr.VALIDADO), ahora);
@@ -173,12 +187,22 @@ public class AccesoService {
     }
 
     private ValidacionRespuesta respuestaValidado(CodigoQr qr) {
+        var confirmarAntesDe = qr.confirmarAntesDe(ventanaSegundos).toInstant(ZoneOffset.UTC);
+        if (qr.esDeVisitante()) {
+            PaseVisitante pase = qr.getPase();
+            var visitante = new ValidacionRespuesta.Visitante(pase.getNombres(), pase.getApellidos(),
+                    pase.getTipoDocumento().getNombre(), pase.getNumeroDocumento(), pase.getEmpresa(),
+                    pase.getMotivo(), datosDe(pase.getRegistradoPor()));
+            return ValidacionRespuesta.visitanteValidado(visitante, confirmarAntesDe);
+        }
         Usuario titular = qr.getUsuario();
         String foto = fotos.miniaturaEnBase64(titular.getFotoRuta());
-        var datos = new ValidacionRespuesta.Titular(titular.getNombres(), titular.getApellidos(),
-                titular.getRol().getNombre(), titular.getCodigoInstitucional());
         var ultimoIngreso = eventos.ultimoIngreso(titular).map(t -> t.toInstant(ZoneOffset.UTC)).orElse(null);
-        return ValidacionRespuesta.validado(datos, foto, ultimoIngreso,
-                qr.confirmarAntesDe(ventanaSegundos).toInstant(ZoneOffset.UTC));
+        return ValidacionRespuesta.validado(datosDe(titular), foto, ultimoIngreso, confirmarAntesDe);
+    }
+
+    private static ValidacionRespuesta.Titular datosDe(Usuario u) {
+        return new ValidacionRespuesta.Titular(u.getNombres(), u.getApellidos(), u.getRol().getNombre(),
+                u.getCodigoInstitucional());
     }
 }
