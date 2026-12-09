@@ -14,9 +14,6 @@ class LoginViewController: UIViewController {
 
         lblMensaje.text = ""
         lblMensaje.isHidden = true
-        // Los mensajes de la API son largos: se muestran completos en varias líneas.
-        lblMensaje.numberOfLines = 0
-        lblMensaje.textAlignment = .center
     }
 
     private func mostrarError(_ texto: String) {
@@ -66,8 +63,7 @@ class LoginViewController: UIViewController {
             if perfil.esMiembro {
                 abrirCarnet(con: perfil)
             } else if perfil.esPortero {
-                cerrarSesion()
-                mostrarError("La pantalla del portero aún no está disponible.")
+                abrirEscaner(con: perfil)
             } else {
                 cerrarSesion()
                 mostrarError("Esta cuenta se usa en el portal web, no en la app.")
@@ -90,6 +86,13 @@ class LoginViewController: UIViewController {
         }
         carnetNavVC.modalPresentationStyle = .fullScreen
         present(carnetNavVC, animated: true)
+    }
+
+    /// El flujo del portero se arma por código (sin storyboard).
+    private func abrirEscaner(con perfil: Perfil) {
+        let nav = UINavigationController(rootViewController: EscanerViewController(perfil: perfil))
+        nav.modalPresentationStyle = .fullScreen
+        present(nav, animated: true)
     }
 
     private func cerrarSesion() {
