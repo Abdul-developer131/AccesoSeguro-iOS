@@ -88,11 +88,16 @@ class LoginViewController: UIViewController {
         present(carnetNavVC, animated: true)
     }
 
-    /// El flujo del portero se arma por código (sin storyboard).
     private func abrirEscaner(con perfil: Perfil) {
-        let nav = UINavigationController(rootViewController: EscanerViewController(perfil: perfil))
-        nav.modalPresentationStyle = .fullScreen
-        present(nav, animated: true)
+        let storyboard = UIStoryboard(name: "Main", bundle: nil)
+        let porteroNavVC = storyboard.instantiateViewController(withIdentifier: "PorteroNavVC")
+        // Se entrega el perfil al escáner para mostrar el nombre del portero.
+        if let nav = porteroNavVC as? UINavigationController,
+           let escaner = nav.viewControllers.first as? EscanerViewController {
+            escaner.perfil = perfil
+        }
+        porteroNavVC.modalPresentationStyle = .fullScreen
+        present(porteroNavVC, animated: true)
     }
 
     private func cerrarSesion() {

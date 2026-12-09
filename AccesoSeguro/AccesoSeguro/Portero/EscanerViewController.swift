@@ -1,81 +1,36 @@
 import UIKit
 import FirebaseAuth
 
-/// Pantalla principal del portero: elige la imagen del QR (Fotos en el simulador),
-/// la lee con Vision y la valida en el servidor (regla 6.3.2).
-/// Se arma por código para no tocar Main.storyboard.
+/// Pantalla principal del portero (escena "Control de ingreso" en Main.storyboard):
+/// elige la imagen del QR (Fotos en el simulador), la lee y la valida en el
+/// servidor (regla 6.3.2). El resultado se abre con el segue "aResultado".
 final class EscanerViewController: UIViewController, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
 
-    private let perfil: Perfil
+    @IBOutlet weak var lblPortero: UILabel!
+    @IBOutlet weak var lblEstado: UILabel!
+    @IBOutlet weak var btnEscanear: UIButton!
+    @IBOutlet weak var indicador: UIActivityIndicatorView!
 
-    private let lblPortero = UILabel()
-    private let lblEstado = UILabel()
-    private let btnEscanear = UIButton(configuration: .filled())
-    private let indicador = UIActivityIndicatorView(style: .large)
+    /// Lo entrega el Login.
+    var perfil: Perfil?
+
+    // Datos de la última validación, para pasarlos al resultado en prepare(for:sender:).
+    private var ultimoToken: String?
+    private var ultimaValidacion: Validacion?
 
     private let textoInicial = "Elige la imagen del QR que presenta la persona."
 
-    init(perfil: Perfil) {
-        self.perfil = perfil
-        super.init(nibName: nil, bundle: nil)
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("EscanerViewController se crea por código")
-    }
-
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Control de ingreso"
-        view.backgroundColor = .systemBackground
-        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Cerrar sesión", style: .plain,
-                                                            target: self, action: #selector(cerrarSesion))
-        armarVista()
-    }
-
-    // MARK: - Vista
-
-    private func armarVista() {
-        let icono = UIImageView(image: UIImage(systemName: "qrcode.viewfinder"))
-        icono.tintColor = .systemBlue
-        icono.contentMode = .scaleAspectFit
-        icono.heightAnchor.constraint(equalToConstant: 120).isActive = true
-
-        lblPortero.text = "Portero: \(perfil.nombreCompleto)"
-        lblPortero.font = .preferredFont(forTextStyle: .headline)
-        lblPortero.textAlignment = .center
-
-        lblEstado.text = textoInicial
-        lblEstado.font = .preferredFont(forTextStyle: .subheadline)
-        lblEstado.textColor = .secondaryLabel
-        lblEstado.textAlignment = .center
-        lblEstado.numberOfLines = 0
-
-        btnEscanear.configuration?.title = "Escanear QR"
-        btnEscanear.configuration?.image = UIImage(systemName: "photo.on.rectangle")
-        btnEscanear.configuration?.imagePadding = 8
-        btnEscanear.configuration?.cornerStyle = .large
-        btnEscanear.configuration?.buttonSize = .large
-        btnEscanear.addTarget(self, action: #selector(elegirImagen), for: .touchUpInside)
-
-        indicador.hidesWhenStopped = true
-
-        let pila = UIStackView(arrangedSubviews: [icono, lblPortero, lblEstado, btnEscanear, indicador])
-        pila.axis = .vertical
-        pila.spacing = 20
-        pila.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(pila)
-
-        NSLayoutConstraint.activate([
-            pila.centerYAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerYAnchor),
-            pila.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor, constant: 16),
-            pila.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor, constant: -16)
-        ])
+        if let perfil {
+            lblPortero.text = "Portero: \(perfil.nombreCompleto)"
+        }
+        mostrarEstado(textoInicial, error: false)
     }
 
     // MARK: - Elegir imagen y validar
 
-    @objc private func elegirImagen() {
+    @IBAction func elegirImagen(_ sender: UIButton) {
         let picker = UIImagePickerController()
         picker.sourceType = .photoLibrary
         picker.delegate = self
@@ -94,7 +49,7 @@ final class EscanerViewController: UIViewController, UIImagePickerControllerDele
     }
 
     private func procesar(_ imagen: UIImage) async {
-        // 1. Vision extrae el texto del QR (en el celular, sin red).
+        // 1. Se extrae el texto del QR en el celular, sin red.
         guard let texto = LectorQR.leer(de: imagen) else {
             mostrarEstado("No se encontró un código QR en la imagen. Intenta con otra.", error: true)
             return
@@ -106,10 +61,19 @@ final class EscanerViewController: UIViewController, UIImagePickerControllerDele
         do {
             let validacion = try await APIClient.shared.validar(token: texto)
             mostrarEstado(textoInicial, error: false)
-            let resultado = ResultadoViewController(token: texto, validacion: validacion)
-            navigationController?.pushViewController(resultado, animated: true)
+            ultimoToken = texto
+            ultimaValidacion = validacion
+            performSegue(withIdentifier: "aResultado", sender: self)
         } catch {
             manejar(error)
+        }
+    }
+
+    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        if segue.identifier == "aResultado",
+           let resultado = segue.destination as? ResultadoViewController,
+           let token = ultimoToken, let validacion = ultimaValidacion {
+            resultado.configurar(token: token, validacion: validacion)
         }
     }
 
@@ -135,7 +99,7 @@ final class EscanerViewController: UIViewController, UIImagePickerControllerDele
             let alerta = UIAlertController(title: "Sesión no válida", message: error.localizedDescription,
                                            preferredStyle: .alert)
             alerta.addAction(UIAlertAction(title: "Aceptar", style: .default) { [weak self] _ in
-                self?.cerrarSesion()
+                self?.salir()
             })
             present(alerta, animated: true)
         } else {
@@ -144,7 +108,11 @@ final class EscanerViewController: UIViewController, UIImagePickerControllerDele
         }
     }
 
-    @objc private func cerrarSesion() {
+    @IBAction func cerrarSesion(_ sender: UIBarButtonItem) {
+        salir()
+    }
+
+    private func salir() {
         try? Auth.auth().signOut()
         dismiss(animated: true)
     }

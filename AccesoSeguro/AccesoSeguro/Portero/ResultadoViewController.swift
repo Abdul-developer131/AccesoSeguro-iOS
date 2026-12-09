@@ -1,139 +1,57 @@
 import UIKit
 
-/// Resultado de la validación (regla 6.3). Con VALIDADO muestra la foto y deja
-/// confirmar o rechazar; con DENEGADO muestra el motivo, ya registrado por el servidor.
+/// Resultado de la validación (escena "Resultado" en Main.storyboard, regla 6.3).
+/// Con VALIDADO muestra la foto y deja confirmar o rechazar; con DENEGADO muestra
+/// el motivo, ya registrado por el servidor. El diseño está en el storyboard; aquí
+/// solo cambia lo que depende del resultado (textos, colores, botones visibles).
 /// La tarjeta entra con UIKit Dynamics (sección 8.5).
 final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate {
 
-    private let token: String
-    private let validacion: Validacion
-    private var foto: UIImage?
+    @IBOutlet weak var tarjeta: UIView!
+    @IBOutlet weak var imgFoto: UIImageView!
+    @IBOutlet weak var lblTitulo: UILabel!
+    @IBOutlet weak var lblNombre: UILabel!
+    @IBOutlet weak var lblDetalle: UILabel!
+    @IBOutlet weak var lblNota: UILabel!
+    @IBOutlet weak var btnConfirmar: UIButton!
+    @IBOutlet weak var btnRechazar: UIButton!
 
-    private let tarjeta = UIView()
-    private let imgFoto = UIImageView()
-    private let lblTitulo = UILabel()
-    private let lblNombre = UILabel()
-    private let lblDetalle = UILabel()
-    private let lblNota = UILabel()
-    private let btnConfirmar = UIButton(configuration: .filled())
-    private let btnRechazar = UIButton(configuration: .tinted())
-    private let btnOtro = UIButton(configuration: .gray())
+    private var token = ""
+    private var validacion: Validacion?
+    private var foto: UIImage?
 
     private var animador: UIDynamicAnimator?
     private var animado = false
 
-    init(token: String, validacion: Validacion) {
+    /// Lo llama el escáner en prepare(for:sender:) antes de mostrar la pantalla.
+    func configurar(token: String, validacion: Validacion) {
         self.token = token
         self.validacion = validacion
         // La foto llega dentro de la respuesta y vive solo en memoria (sección 8.2).
         self.foto = validacion.datosFoto.flatMap { UIImage(data: $0) }
-        super.init(nibName: nil, bundle: nil)
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("ResultadoViewController se crea por código")
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Resultado"
-        view.backgroundColor = .systemBackground
-        armarVista()
+        guard let validacion else { return }
         if validacion.fueValidado {
-            mostrarValidado()
+            mostrarValidado(validacion)
         } else {
-            mostrarDenegado()
+            mostrarDenegado(validacion)
         }
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        if !animado {
+        if !animado, let validacion {
             animado = true
             animarEntrada(rebote: !validacion.fueValidado)
         }
     }
 
-    // MARK: - Vista
-
-    private func armarVista() {
-        tarjeta.backgroundColor = .secondarySystemBackground
-        tarjeta.layer.cornerRadius = 20
-        tarjeta.layer.borderWidth = 3
-
-        imgFoto.contentMode = .scaleAspectFill
-        imgFoto.clipsToBounds = true
-        imgFoto.layer.cornerRadius = 12
-        imgFoto.tintColor = .systemRed
-        imgFoto.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            imgFoto.widthAnchor.constraint(equalToConstant: 170),
-            imgFoto.heightAnchor.constraint(equalToConstant: 170)
-        ])
-
-        lblTitulo.font = .systemFont(ofSize: 22, weight: .heavy)
-        lblNombre.font = .preferredFont(forTextStyle: .title2)
-        lblDetalle.font = .preferredFont(forTextStyle: .body)
-        lblNota.font = .preferredFont(forTextStyle: .footnote)
-        lblNota.textColor = .secondaryLabel
-        for etiqueta in [lblTitulo, lblNombre, lblDetalle, lblNota] {
-            etiqueta.textAlignment = .center
-            etiqueta.numberOfLines = 0
-        }
-
-        let contenido = UIStackView(arrangedSubviews: [lblTitulo, imgFoto, lblNombre, lblDetalle, lblNota])
-        contenido.axis = .vertical
-        contenido.alignment = .center
-        contenido.spacing = 12
-        contenido.translatesAutoresizingMaskIntoConstraints = false
-        tarjeta.addSubview(contenido)
-        NSLayoutConstraint.activate([
-            contenido.topAnchor.constraint(equalTo: tarjeta.topAnchor, constant: 20),
-            contenido.bottomAnchor.constraint(equalTo: tarjeta.bottomAnchor, constant: -20),
-            contenido.leadingAnchor.constraint(equalTo: tarjeta.leadingAnchor, constant: 16),
-            contenido.trailingAnchor.constraint(equalTo: tarjeta.trailingAnchor, constant: -16)
-        ])
-
-        configurar(btnConfirmar, titulo: "Confirmar ingreso", icono: "checkmark.circle.fill", color: .systemGreen)
-        configurar(btnRechazar, titulo: "Rechazar (no coincide)", icono: "xmark.circle.fill", color: .systemRed)
-        configurar(btnOtro, titulo: "Escanear otro QR", icono: "qrcode.viewfinder", color: nil)
-        btnConfirmar.addTarget(self, action: #selector(confirmar), for: .touchUpInside)
-        btnRechazar.addTarget(self, action: #selector(rechazar), for: .touchUpInside)
-        btnOtro.addTarget(self, action: #selector(volverAlEscaner), for: .touchUpInside)
-
-        let botones = UIStackView(arrangedSubviews: [btnConfirmar, btnRechazar, btnOtro])
-        botones.axis = .vertical
-        botones.spacing = 12
-
-        let pila = UIStackView(arrangedSubviews: [tarjeta, botones])
-        pila.axis = .vertical
-        pila.spacing = 24
-        pila.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(pila)
-        NSLayoutConstraint.activate([
-            pila.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 16),
-            pila.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor),
-            pila.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor)
-        ])
-    }
-
-    private func configurar(_ boton: UIButton, titulo: String, icono: String, color: UIColor?) {
-        boton.configuration?.title = titulo
-        boton.configuration?.image = UIImage(systemName: icono)
-        boton.configuration?.imagePadding = 8
-        boton.configuration?.cornerStyle = .large
-        boton.configuration?.buttonSize = .large
-        if let color {
-            boton.configuration?.baseBackgroundColor = color
-            if boton === btnRechazar {
-                boton.configuration?.baseForegroundColor = color
-            }
-        }
-    }
-
     // MARK: - Estados
 
-    private func mostrarValidado() {
+    private func mostrarValidado(_ validacion: Validacion) {
         pintar(color: .systemGreen, titulo: "QR VÁLIDO")
         if let titular = validacion.titular {
             lblNombre.text = "\(titular.nombres) \(titular.apellidos)"
@@ -153,18 +71,20 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
         if let foto {
             imgFoto.image = foto
         } else {
-            imgFoto.image = UIImage(systemName: "person.crop.square.badge.exclamationmark")
             imgFoto.contentMode = .scaleAspectFit
+            imgFoto.tintColor = .systemRed
+            imgFoto.image = UIImage(systemName: "person.crop.square.badge.exclamationmark")
             lblNota.text = "No se pudo mostrar la foto. Vuelve a escanear el QR."
         }
         // Sin foto no hay confirmación (regla 6.3.5).
         btnConfirmar.isEnabled = foto != nil
     }
 
-    private func mostrarDenegado() {
+    private func mostrarDenegado(_ validacion: Validacion) {
         pintar(color: .systemRed, titulo: "ACCESO DENEGADO")
-        imgFoto.image = UIImage(systemName: "xmark.octagon.fill")
         imgFoto.contentMode = .scaleAspectFit
+        imgFoto.tintColor = .systemRed
+        imgFoto.image = UIImage(systemName: "xmark.octagon.fill")
         lblNombre.text = titulo(motivo: validacion.motivo)
         lblDetalle.text = validacion.mensaje
         lblNota.text = "La denegación quedó registrada."
@@ -186,6 +106,7 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
         btnRechazar.isHidden = true
     }
 
+    /// Color del resultado: el grosor y las esquinas del borde están en el storyboard.
     private func pintar(color: UIColor, titulo: String) {
         lblTitulo.text = titulo
         lblTitulo.textColor = color
@@ -205,11 +126,11 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
 
     // MARK: - Confirmar o rechazar
 
-    @objc private func confirmar() {
+    @IBAction func confirmar(_ sender: UIButton) {
         Task { await decidir(confirmar: true, observacion: nil) }
     }
 
-    @objc private func rechazar() {
+    @IBAction func rechazar(_ sender: UIButton) {
         let alerta = UIAlertController(title: "Rechazar por suplantación",
                                        message: "La persona no coincide con la foto. Puedes agregar una observación (opcional).",
                                        preferredStyle: .alert)
@@ -246,7 +167,7 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
         }
     }
 
-    @objc private func volverAlEscaner() {
+    @IBAction func volverAlEscaner(_ sender: UIButton) {
         navigationController?.popViewController(animated: true)
     }
 
