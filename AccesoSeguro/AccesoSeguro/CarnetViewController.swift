@@ -1,6 +1,5 @@
 import UIKit
 import FirebaseAuth
-import CoreImage
 
 class CarnetViewController: UIViewController {
 
@@ -84,7 +83,7 @@ class CarnetViewController: UIViewController {
             // Si el usuario salió de la pantalla mientras llegaba la respuesta, no se muestra.
             guard enPantalla else { return }
             // Core Image solo dibuja el token que emitió el servidor; la imagen vive en memoria.
-            imgQR.image = generarImagenQR(texto: qr.token)
+            imgQR.image = GeneradorQR.imagen(texto: qr.token)
             venceLocal = Date().addingTimeInterval(TimeInterval(qr.vigenciaSegundos))
             actualizarCuentaRegresiva()
             iniciarCuentaRegresiva()
@@ -118,23 +117,6 @@ class CarnetViewController: UIViewController {
         timerCuenta = nil
         venceLocal = nil
         imgQR.image = nil
-    }
-
-    private func generarImagenQR(texto: String) -> UIImage? {
-        let data = Data(texto.utf8)
-        guard let filtro = CIFilter(name: "CIQRCodeGenerator") else { return nil }
-        filtro.setValue(data, forKey: "inputMessage")
-        filtro.setValue("M", forKey: "inputCorrectionLevel")
-
-        guard let ciImage = filtro.outputImage else { return nil }
-
-        let escala = CGAffineTransform(scaleX: 10, y: 10)
-        let qrEscalado = ciImage.transformed(by: escala)
-
-        let context = CIContext()
-        guard let cgImage = context.createCGImage(qrEscalado, from: qrEscalado.extent) else { return nil }
-
-        return UIImage(cgImage: cgImage)
     }
 
     // MARK: - Errores y sesión

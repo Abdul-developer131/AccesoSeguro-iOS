@@ -1,8 +1,9 @@
 import UIKit
 
 /// Resultado de la validación (escena "Resultado" en Main.storyboard, regla 6.3).
-/// Con VALIDADO muestra la foto y deja confirmar o rechazar; con DENEGADO muestra
-/// el motivo, ya registrado por el servidor. El diseño está en el storyboard; aquí
+/// Con VALIDADO muestra la foto (o, si es un visitante, sus datos para compararlos
+/// con el DNI) y deja confirmar o rechazar; con DENEGADO muestra el motivo, ya
+/// registrado por el servidor. El diseño está en el storyboard; aquí
 /// solo cambia lo que depende del resultado (textos, colores, botones visibles).
 /// La tarjeta entra con UIKit Dynamics (sección 8.5).
 final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate {
@@ -19,6 +20,10 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
     private var token = ""
     private var validacion: Validacion?
     private var foto: UIImage?
+
+    /// Sin foto no hay confirmación (regla 6.3.5); el visitante no tiene foto:
+    /// se compara con su DNI (sección 6.5).
+    private var puedeConfirmar: Bool { validacion?.esVisitante == true || foto != nil }
 
     private var animador: UIDynamicAnimator?
     private var animado = false
@@ -52,6 +57,10 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
     // MARK: - Estados
 
     private func mostrarValidado(_ validacion: Validacion) {
+        if validacion.esVisitante, let visitante = validacion.visitante {
+            mostrarVisitante(visitante)
+            return
+        }
         pintar(color: .systemGreen, titulo: "QR VÁLIDO")
         if let titular = validacion.titular {
             lblNombre.text = "\(titular.nombres) \(titular.apellidos)"
@@ -76,8 +85,22 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
             imgFoto.image = UIImage(systemName: "person.crop.square.badge.exclamationmark")
             lblNota.text = "No se pudo mostrar la foto. Vuelve a escanear el QR."
         }
-        // Sin foto no hay confirmación (regla 6.3.5).
-        btnConfirmar.isEnabled = foto != nil
+        btnConfirmar.isEnabled = puedeConfirmar
+    }
+
+    /// Pase de visitante (sección 6.5): sin foto; el portero compara nombre y documento con el DNI físico.
+    private func mostrarVisitante(_ visitante: Visitante) {
+        pintar(color: .systemGreen, titulo: "VISITANTE")
+        imgFoto.contentMode = .scaleAspectFit
+        imgFoto.tintColor = .systemGreen
+        imgFoto.image = UIImage(systemName: "person.text.rectangle")
+        lblNombre.text = "\(visitante.nombres) \(visitante.apellidos)"
+        lblDetalle.text = "\(nombreTipoDocumento(visitante.tipoDocumento)) \(visitante.numeroDocumento)"
+        let r = visitante.responsable
+        let origen = visitante.empresa.map { "\($0) · registrado por \(r.nombres) \(r.apellidos)" }
+            ?? "Invitado por \(r.nombres) \(r.apellidos) (\(r.rol.capitalized))"
+        lblNota.text = "\(origen)\nMotivo: \(visitante.motivo)\nCompara nombre y documento con el DNI físico."
+        btnConfirmar.isEnabled = puedeConfirmar
     }
 
     private func mostrarDenegado(_ validacion: Validacion) {
@@ -120,6 +143,8 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
         case "QR_USADO": return "QR ya usado"
         case "CUENTA_INACTIVA": return "Cuenta inactiva"
         case "VIGENCIA_VENCIDA": return "Matrícula o contrato vencido"
+        case "PASE_FUERA_DE_FECHA": return "Pase para otro día"
+        case "RESPONSABLE_NO_HABILITADO": return "Pase sin responsable habilitado"
         default: return "Acceso denegado"
         }
     }
@@ -131,8 +156,9 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
     }
 
     @IBAction func rechazar(_ sender: UIButton) {
+        let contraQue = validacion?.esVisitante == true ? "el DNI del pase" : "la foto"
         let alerta = UIAlertController(title: "Rechazar por suplantación",
-                                       message: "La persona no coincide con la foto. Puedes agregar una observación (opcional).",
+                                       message: "La persona no coincide con \(contraQue). Puedes agregar una observación (opcional).",
                                        preferredStyle: .alert)
         alerta.addTextField { campo in
             campo.placeholder = "Observación"
@@ -158,7 +184,7 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
             mostrarDecision(decision)
         } catch {
             // Se puede reintentar sin duplicar nada: la API es idempotente (regla 6.3.7).
-            btnConfirmar.isEnabled = foto != nil
+            btnConfirmar.isEnabled = puedeConfirmar
             btnRechazar.isEnabled = true
             let alerta = UIAlertController(title: "No se registró la decisión",
                                            message: error.localizedDescription, preferredStyle: .alert)

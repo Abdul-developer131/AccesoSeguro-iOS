@@ -113,11 +113,19 @@
                                 <nil key="highlightedColor"/>
                             </label>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="mSG-V2-lom">
-                                <rect key="frame" x="50" y="677" width="293" height="35"/>
+                                <rect key="frame" x="50" y="727" width="293" height="35"/>
                                 <state key="normal" title="Button"/>
                                 <buttonConfiguration key="configuration" style="filled" title="Cerrar sesión"/>
                                 <connections>
                                     <action selector="btnCerrarSesion:" destination="rxy-dJ-8EZ" eventType="touchUpInside" id="wV0-3j-dkc"/>
+                                </connections>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="mCa-Bt-001">
+                                <rect key="frame" x="50" y="677" width="293" height="35"/>
+                                <state key="normal" title="Button"/>
+                                <buttonConfiguration key="configuration" style="tinted" title="Mis invitaciones"/>
+                                <connections>
+                                    <segue destination="mIv-Vc-001" kind="show" id="mCa-Sg-001"/>
                                 </connections>
                             </button>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="hRI-NP-9UA">
@@ -146,7 +154,10 @@
                             <constraint firstItem="37b-ZH-HcJ" firstAttribute="top" secondItem="Bt1-o6-qiW" secondAttribute="bottom" constant="30" id="gVe-lq-IUe"/>
                             <constraint firstItem="Bt1-o6-qiW" firstAttribute="centerY" secondItem="Hr9-js-6EP" secondAttribute="centerY" id="hYT-mR-Mc7"/>
                             <constraint firstItem="unr-TV-gEa" firstAttribute="centerX" secondItem="Hr9-js-6EP" secondAttribute="centerX" id="hht-7I-A38"/>
-                            <constraint firstItem="mSG-V2-lom" firstAttribute="top" secondItem="hRI-NP-9UA" secondAttribute="bottom" constant="15" id="q3t-Jr-7Ux"/>
+                            <constraint firstItem="mSG-V2-lom" firstAttribute="top" secondItem="mCa-Bt-001" secondAttribute="bottom" constant="15" id="q3t-Jr-7Ux"/>
+                            <constraint firstItem="mCa-Bt-001" firstAttribute="top" secondItem="hRI-NP-9UA" secondAttribute="bottom" constant="15" id="mCa-Cn-001"/>
+                            <constraint firstItem="mCa-Bt-001" firstAttribute="leading" secondItem="vFW-ZR-Z5e" secondAttribute="leading" constant="50" id="mCa-Cn-002"/>
+                            <constraint firstItem="vFW-ZR-Z5e" firstAttribute="trailing" secondItem="mCa-Bt-001" secondAttribute="trailing" constant="50" id="mCa-Cn-003"/>
                             <constraint firstItem="vFW-ZR-Z5e" firstAttribute="trailing" secondItem="hbH-b2-4Bg" secondAttribute="trailing" constant="24" id="vhU-9e-3ZJ"/>
                         </constraints>
                     </view>
@@ -472,6 +483,291 @@
             </objects>
             <point key="canvasLocation" x="2870.9923664122134" y="1100"/>
         </scene>
+        <!--Mis invitaciones-->
+        <scene sceneID="mIv-Sc-001">
+            <objects>
+                <tableViewController storyboardIdentifier="MisInvitacionesVC" id="mIv-Vc-001" customClass="MisInvitacionesViewController" customModule="AccesoSeguro" customModuleProvider="target" sceneMemberID="viewController">
+                    <tableView key="view" clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="-1" sectionFooterHeight="-1" estimatedSectionFooterHeight="-1" id="mIv-Tb-001">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <prototypes>
+                            <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" accessoryType="disclosureIndicator" indentationWidth="10" reuseIdentifier="CeldaPase" textLabel="mIv-Lb-001" detailTextLabel="mIv-Lb-002" style="IBUITableViewCellStyleSubtitle" id="mIv-Cl-001">
+                                <rect key="frame" x="0.0" y="50" width="393" height="55.333333333333336"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="mIv-Cl-001" id="mIv-Cv-001">
+                                    <rect key="frame" x="0.0" y="0.0" width="362.66666666666669" height="55.333333333333336"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                    <subviews>
+                                        <label opaque="NO" multipleTouchEnabled="YES" contentMode="left" insetsLayoutMarginsFromSafeArea="NO" text="Nombre del visitante" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="mIv-Lb-001">
+                                            <rect key="frame" x="20" y="8" width="163" height="20.333333333333332"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                            <nil key="textColor"/>
+                                            <nil key="highlightedColor"/>
+                                        </label>
+                                        <label opaque="NO" multipleTouchEnabled="YES" contentMode="left" insetsLayoutMarginsFromSafeArea="NO" text="09/12/2026 · Pendiente" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="mIv-Lb-002">
+                                            <rect key="frame" x="20" y="30.333333333333332" width="160" height="18"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <fontDescription key="fontDescription" type="system" pointSize="15"/>
+                                            <color key="textColor" systemColor="secondaryLabelColor"/>
+                                            <nil key="highlightedColor"/>
+                                        </label>
+                                    </subviews>
+                                </tableViewCellContentView>
+                            </tableViewCell>
+                        </prototypes>
+                        <connections>
+                            <outlet property="dataSource" destination="mIv-Vc-001" id="mIv-Ou-001"/>
+                            <outlet property="delegate" destination="mIv-Vc-001" id="mIv-Ou-002"/>
+                        </connections>
+                    </tableView>
+                    <navigationItem key="navigationItem" title="Mis invitaciones" id="mIv-Ni-001">
+                        <barButtonItem key="rightBarButtonItem" systemItem="add" id="mIv-Bb-001">
+                            <connections>
+                                <segue destination="mFo-Vc-001" kind="show" id="mIv-Sg-001"/>
+                            </connections>
+                        </barButtonItem>
+                    </navigationItem>
+                    <connections>
+                        <segue destination="mDp-Vc-001" kind="show" identifier="aDetallePase" id="mIv-Sg-002"/>
+                    </connections>
+                </tableViewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="mIv-Fr-001" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2870.9923664122134" y="-800"/>
+        </scene>
+        <!--Invitar visitante-->
+        <scene sceneID="mFo-Sc-001">
+            <objects>
+                <viewController storyboardIdentifier="InvitarVisitanteVC" id="mFo-Vc-001" customClass="InvitarVisitanteViewController" customModule="AccesoSeguro" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="mFo-Vw-001">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" keyboardDismissMode="interactive" translatesAutoresizingMaskIntoConstraints="NO" id="mFo-Sv-001">
+                                <rect key="frame" x="0.0" y="118" width="393" height="700"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="14" translatesAutoresizingMaskIntoConstraints="NO" id="mFo-St-001">
+                                        <rect key="frame" x="24" y="24" width="345" height="560"/>
+                                        <subviews>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Datos del visitante, tal como figuran en su documento." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="mFo-Lb-001">
+                                                <rect key="frame" x="0.0" y="0.0" width="345" height="40"/>
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                <color key="textColor" systemColor="secondaryLabelColor"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                            <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="Nombres" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="mFo-Tx-001">
+                                                <rect key="frame" x="0.0" y="54" width="345" height="44"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="44" id="mFo-Tx-001-h"/>
+                                                </constraints>
+                                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                <textInputTraits key="textInputTraits" autocapitalizationType="words" autocorrectionType="no" returnKeyType="next"/>
+                                                <connections>
+                                                    <outlet property="delegate" destination="mFo-Vc-001" id="mFo-Tx-001-d"/>
+                                                </connections>
+                                            </textField>
+                                            <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="Apellidos" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="mFo-Tx-002">
+                                                <rect key="frame" x="0.0" y="112" width="345" height="44"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="44" id="mFo-Tx-002-h"/>
+                                                </constraints>
+                                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                <textInputTraits key="textInputTraits" autocapitalizationType="words" autocorrectionType="no" returnKeyType="next"/>
+                                                <connections>
+                                                    <outlet property="delegate" destination="mFo-Vc-001" id="mFo-Tx-002-d"/>
+                                                </connections>
+                                            </textField>
+                                            <segmentedControl opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="top" segmentControlStyle="plain" selectedSegmentIndex="0" translatesAutoresizingMaskIntoConstraints="NO" id="mFo-Sg-001">
+                                                <rect key="frame" x="0.0" y="170" width="345" height="32"/>
+                                                <segments>
+                                                    <segment title="DNI"/>
+                                                    <segment title="C. extranjería"/>
+                                                    <segment title="Pasaporte"/>
+                                                </segments>
+                                            </segmentedControl>
+                                            <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="Número de documento" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="mFo-Tx-003">
+                                                <rect key="frame" x="0.0" y="216" width="345" height="44"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="44" id="mFo-Tx-003-h"/>
+                                                </constraints>
+                                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                <textInputTraits key="textInputTraits" autocapitalizationType="allCharacters" autocorrectionType="no" returnKeyType="next"/>
+                                                <connections>
+                                                    <outlet property="delegate" destination="mFo-Vc-001" id="mFo-Tx-003-d"/>
+                                                </connections>
+                                            </textField>
+                                            <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="Motivo de la visita" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="mFo-Tx-004">
+                                                <rect key="frame" x="0.0" y="274" width="345" height="44"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="44" id="mFo-Tx-004-h"/>
+                                                </constraints>
+                                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                <textInputTraits key="textInputTraits" autocapitalizationType="sentences" autocorrectionType="no" returnKeyType="done"/>
+                                                <connections>
+                                                    <outlet property="delegate" destination="mFo-Vc-001" id="mFo-Tx-004-d"/>
+                                                </connections>
+                                            </textField>
+                                            <stackView opaque="NO" contentMode="scaleToFill" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="mFo-St-002">
+                                                <rect key="frame" x="0.0" y="332" width="345" height="34"/>
+                                                <subviews>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fecha de la visita" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="mFo-Lb-002">
+                                                        <rect key="frame" x="0.0" y="0.0" width="200" height="34"/>
+                                                        <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                        <nil key="textColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                    <datePicker contentMode="scaleToFill" horizontalHuggingPriority="252" contentHorizontalAlignment="trailing" contentVerticalAlignment="center" datePickerMode="date" style="compact" translatesAutoresizingMaskIntoConstraints="NO" id="mFo-Dp-001">
+                                                        <rect key="frame" x="208" y="0.0" width="137" height="34"/>
+                                                        <locale key="locale" localeIdentifier="es_PE"/>
+                                                    </datePicker>
+                                                </subviews>
+                                            </stackView>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Administración aprueba o rechaza la invitación. El pase vale solo ese día y una sola vez, y el visitante debe presentar su documento. Máximo 3 invitaciones por día." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="mFo-Lb-003">
+                                                <rect key="frame" x="0.0" y="380" width="345" height="64"/>
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                                <color key="textColor" systemColor="secondaryLabelColor"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="mFo-Bt-001">
+                                                <rect key="frame" x="0.0" y="458" width="345" height="50"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="50" id="mFo-Cn-001"/>
+                                                </constraints>
+                                                <state key="normal" title="Button"/>
+                                                <buttonConfiguration key="configuration" style="filled" image="paperplane.fill" catalog="system" title="Enviar invitación" imagePadding="8"/>
+                                                <connections>
+                                                    <action selector="enviar:" destination="mFo-Vc-001" eventType="touchUpInside" id="mFo-Ac-001"/>
+                                                </connections>
+                                            </button>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Mensaje de error" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="mFo-Lb-004">
+                                                <rect key="frame" x="0.0" y="522" width="345" height="20.333333333333332"/>
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                <color key="textColor" systemColor="systemRedColor"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                            <activityIndicatorView hidden="YES" opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" hidesWhenStopped="YES" style="medium" translatesAutoresizingMaskIntoConstraints="NO" id="mFo-In-001">
+                                                <rect key="frame" x="0.0" y="556" width="345" height="0.0"/>
+                                            </activityIndicatorView>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="mFo-St-001" firstAttribute="top" secondItem="mFo-Cg-001" secondAttribute="top" constant="24" id="mFo-Cn-002"/>
+                                    <constraint firstItem="mFo-St-001" firstAttribute="leading" secondItem="mFo-Cg-001" secondAttribute="leading" constant="24" id="mFo-Cn-003"/>
+                                    <constraint firstItem="mFo-Cg-001" firstAttribute="trailing" secondItem="mFo-St-001" secondAttribute="trailing" constant="24" id="mFo-Cn-004"/>
+                                    <constraint firstItem="mFo-Cg-001" firstAttribute="bottom" secondItem="mFo-St-001" secondAttribute="bottom" constant="24" id="mFo-Cn-005"/>
+                                    <constraint firstItem="mFo-St-001" firstAttribute="width" secondItem="mFo-Fg-001" secondAttribute="width" constant="-48" id="mFo-Cn-006"/>
+                                </constraints>
+                                <viewLayoutGuide key="contentLayoutGuide" id="mFo-Cg-001"/>
+                                <viewLayoutGuide key="frameLayoutGuide" id="mFo-Fg-001"/>
+                            </scrollView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="mFo-Sa-001"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="mFo-Sv-001" firstAttribute="top" secondItem="mFo-Sa-001" secondAttribute="top" id="mFo-Cn-007"/>
+                            <constraint firstItem="mFo-Sv-001" firstAttribute="leading" secondItem="mFo-Sa-001" secondAttribute="leading" id="mFo-Cn-008"/>
+                            <constraint firstItem="mFo-Sa-001" firstAttribute="trailing" secondItem="mFo-Sv-001" secondAttribute="trailing" id="mFo-Cn-009"/>
+                            <constraint firstItem="mFo-Sa-001" firstAttribute="bottom" secondItem="mFo-Sv-001" secondAttribute="bottom" placeholder="YES" id="mFo-Cn-010"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Invitar visitante" id="mFo-Ni-001"/>
+                    <connections>
+                        <outlet property="btnEnviar" destination="mFo-Bt-001" id="mFo-Ou-001"/>
+                        <outlet property="dpFecha" destination="mFo-Dp-001" id="mFo-Ou-002"/>
+                        <outlet property="indicador" destination="mFo-In-001" id="mFo-Ou-003"/>
+                        <outlet property="lblError" destination="mFo-Lb-004" id="mFo-Ou-004"/>
+                        <outlet property="scroll" destination="mFo-Sv-001" id="mFo-Ou-005"/>
+                        <outlet property="segTipoDocumento" destination="mFo-Sg-001" id="mFo-Ou-006"/>
+                        <outlet property="txtApellidos" destination="mFo-Tx-002" id="mFo-Ou-007"/>
+                        <outlet property="txtMotivo" destination="mFo-Tx-004" id="mFo-Ou-008"/>
+                        <outlet property="txtNombres" destination="mFo-Tx-001" id="mFo-Ou-009"/>
+                        <outlet property="txtNumeroDocumento" destination="mFo-Tx-003" id="mFo-Ou-010"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="mFo-Fr-001" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="3800" y="-800"/>
+        </scene>
+        <!--Pase de visitante-->
+        <scene sceneID="mDp-Sc-001">
+            <objects>
+                <viewController storyboardIdentifier="DetallePaseVC" id="mDp-Vc-001" customClass="DetallePaseViewController" customModule="AccesoSeguro" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="mDp-Vw-001">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="mDp-St-001">
+                                <rect key="frame" x="24" y="142" width="345" height="480"/>
+                                <subviews>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Nombre del visitante" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="mDp-Lb-001">
+                                        <rect key="frame" x="0.0" y="0.0" width="345" height="28"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2"/>
+                                        <nil key="textColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="DNI 00000000" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="mDp-Lb-002">
+                                        <rect key="frame" x="0.0" y="40" width="345" height="20.333333333333332"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Visita: dd/mm/aaaa" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="mDp-Lb-003">
+                                        <rect key="frame" x="0.0" y="72" width="345" height="20.333333333333332"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                        <nil key="textColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="qrcode" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="mDp-Im-001">
+                                        <rect key="frame" x="0.0" y="104" width="345" height="240"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="240" id="mDp-Cn-001"/>
+                                        </constraints>
+                                    </imageView>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Vale solo el dd/mm/aaaa, una sola vez." textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="mDp-Lb-004">
+                                        <rect key="frame" x="0.0" y="356" width="345" height="40"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="mDp-Bt-001">
+                                        <rect key="frame" x="0.0" y="408" width="345" height="50"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="50" id="mDp-Cn-002"/>
+                                        </constraints>
+                                        <state key="normal" title="Button"/>
+                                        <buttonConfiguration key="configuration" style="filled" image="square.and.arrow.up" catalog="system" title="Compartir QR" imagePadding="8"/>
+                                        <connections>
+                                            <action selector="compartir:" destination="mDp-Vc-001" eventType="touchUpInside" id="mDp-Ac-001"/>
+                                        </connections>
+                                    </button>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="mDp-Sa-001"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="mDp-St-001" firstAttribute="top" secondItem="mDp-Sa-001" secondAttribute="top" constant="24" id="mDp-Cn-003"/>
+                            <constraint firstItem="mDp-St-001" firstAttribute="leading" secondItem="mDp-Sa-001" secondAttribute="leading" constant="24" id="mDp-Cn-004"/>
+                            <constraint firstItem="mDp-Sa-001" firstAttribute="trailing" secondItem="mDp-St-001" secondAttribute="trailing" constant="24" id="mDp-Cn-005"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Pase de visitante" id="mDp-Ni-001"/>
+                    <connections>
+                        <outlet property="btnCompartir" destination="mDp-Bt-001" id="mDp-Ou-001"/>
+                        <outlet property="imgQR" destination="mDp-Im-001" id="mDp-Ou-002"/>
+                        <outlet property="lblDocumento" destination="mDp-Lb-002" id="mDp-Ou-003"/>
+                        <outlet property="lblEstado" destination="mDp-Lb-004" id="mDp-Ou-004"/>
+                        <outlet property="lblFecha" destination="mDp-Lb-003" id="mDp-Ou-005"/>
+                        <outlet property="lblNombre" destination="mDp-Lb-001" id="mDp-Ou-006"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="mDp-Fr-001" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="4730" y="-800"/>
+        </scene>
     </scenes>
     <resources>
         <image name="logo_app" width="540" height="579"/>
@@ -487,7 +783,10 @@
         <image name="checkmark.circle.fill" catalog="system" width="128" height="123"/>
         <image name="person.crop.square.fill" catalog="system" width="128" height="114"/>
         <image name="photo.on.rectangle" catalog="system" width="128" height="96"/>
+        <image name="paperplane.fill" catalog="system" width="128" height="119"/>
+        <image name="qrcode" catalog="system" width="128" height="114"/>
         <image name="qrcode.viewfinder" catalog="system" width="128" height="115"/>
+        <image name="square.and.arrow.up" catalog="system" width="108" height="128"/>
         <image name="xmark.circle.fill" catalog="system" width="128" height="123"/>
         <systemColor name="secondarySystemBackgroundColor">
             <color red="0.94901960784313721" green="0.94901960784313721" blue="0.96862745098039216" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>

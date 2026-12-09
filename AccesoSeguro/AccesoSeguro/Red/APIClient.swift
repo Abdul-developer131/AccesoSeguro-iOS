@@ -102,6 +102,21 @@ final class APIClient {
                          cuerpo: SolicitudRechazo(token: token, observacion: observacion))
     }
 
+    /// "Mis invitaciones": los pases del miembro, con el QR de los aprobados.
+    func pases() async throws -> [Pase] {
+        try await enviar("GET", "api/pases")
+    }
+
+    /// Invita a un visitante; el pase queda pendiente de aprobación.
+    func solicitarPase(_ solicitud: SolicitudPase) async throws -> Pase {
+        try await enviar("POST", "api/pases", cuerpo: solicitud)
+    }
+
+    /// Anula un pase pendiente propio.
+    func anularPase(id: Int) async throws -> Pase {
+        try await enviar("POST", "api/pases/\(id)/anular")
+    }
+
     // MARK: - Petición genérica
 
     private func enviar<T: Decodable>(_ metodo: String, _ ruta: String,
