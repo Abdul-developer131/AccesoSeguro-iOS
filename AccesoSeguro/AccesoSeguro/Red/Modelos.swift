@@ -44,6 +44,15 @@ nonisolated struct CodigoQR: Decodable {
     let vigenciaSegundos: Int
 }
 
+/// GET /api/me/accesos ("Mis accesos")
+nonisolated struct AccesoPropio: Decodable {
+    let id: Int
+    let registradoEn: Date
+    /// INGRESO o el motivo de la denegación (QR_VENCIDO, SUPLANTACION...).
+    let resultado: String
+    let portero: String
+}
+
 /// POST /api/accesos/validar. Siempre llega con 200: VALIDADO o DENEGADO.
 nonisolated struct Validacion: Decodable {
     let resultado: String         // VALIDADO o DENEGADO

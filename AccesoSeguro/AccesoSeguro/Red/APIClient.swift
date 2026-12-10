@@ -81,6 +81,11 @@ final class APIClient {
         try await enviar("GET", "api/me")
     }
 
+    /// "Mis accesos": los últimos 50 ingresos y denegaciones de la cuenta (solo miembros).
+    func misAccesos() async throws -> [AccesoPropio] {
+        try await enviar("GET", "api/me/accesos")
+    }
+
     /// Emite un QR nuevo (solo miembros).
     func generarQR() async throws -> CodigoQR {
         try await enviar("POST", "api/qr")

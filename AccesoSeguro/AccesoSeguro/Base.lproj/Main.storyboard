@@ -131,7 +131,7 @@
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="hRI-NP-9UA">
                                 <rect key="frame" x="50" y="627" width="293" height="35"/>
                                 <state key="normal" title="Button"/>
-                                <buttonConfiguration key="configuration" style="tinted" title="Historial de ingresos"/>
+                                <buttonConfiguration key="configuration" style="tinted" title="Mis accesos"/>
                                 <connections>
                                     <segue destination="wVK-dV-aAd" kind="show" id="4lg-Lx-zOr"/>
                                 </connections>
@@ -173,7 +173,7 @@
             </objects>
             <point key="canvasLocation" x="1941.2213740458014" y="130.98591549295776"/>
         </scene>
-        <!--Historial de Ingresos-->
+        <!--Mis accesos-->
         <scene sceneID="Mg1-hn-saa">
             <objects>
                 <viewController storyboardIdentifier="HistorialVC" id="wVK-dV-aAd" customClass="HistorialViewController" customModule="AccesoSeguro" customModuleProvider="target" sceneMemberID="viewController">
@@ -221,7 +221,7 @@
                             <constraint firstItem="hDb-ey-R36" firstAttribute="trailing" secondItem="9GC-AN-ESb" secondAttribute="trailing" id="ldG-mf-kHw"/>
                         </constraints>
                     </view>
-                    <navigationItem key="navigationItem" title="Historial de Ingresos" id="L4b-n6-VLy"/>
+                    <navigationItem key="navigationItem" title="Mis accesos" id="L4b-n6-VLy"/>
                     <connections>
                         <outlet property="tblHistorial" destination="9GC-AN-ESb" id="y6h-wu-Mk5"/>
                     </connections>

@@ -1,11 +1,14 @@
 package pe.com.novaandina.accesoseguro.controller;
 
+import java.util.List;
+
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import pe.com.novaandina.accesoseguro.dto.AccesoPropioRespuesta;
 import pe.com.novaandina.accesoseguro.dto.PerfilRespuesta;
 import pe.com.novaandina.accesoseguro.service.PerfilService;
 
@@ -23,5 +26,11 @@ public class PerfilController {
     @GetMapping("/me")
     PerfilRespuesta perfil(@AuthenticationPrincipal Jwt token) {
         return perfiles.obtenerPerfil(token.getSubject());
+    }
+
+    /** "Mis accesos": los últimos 50 ingresos y denegaciones de la cuenta. */
+    @GetMapping("/me/accesos")
+    List<AccesoPropioRespuesta> misAccesos(@AuthenticationPrincipal Jwt token) {
+        return perfiles.misAccesos(token.getSubject());
     }
 }

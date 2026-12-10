@@ -145,6 +145,7 @@ final class MisInvitacionesViewController: UITableViewController {
         avisar(titulo: "No se pudieron cargar las invitaciones", mensaje: error.localizedDescription) { [weak self] in
             guard cierra else { return }
             // Cuenta desactivada o vencida durante la sesión (regla 6.1.5).
+            Persistencia.borrarTodo()
             try? Auth.auth().signOut()
             self?.navigationController?.dismiss(animated: true)
         }

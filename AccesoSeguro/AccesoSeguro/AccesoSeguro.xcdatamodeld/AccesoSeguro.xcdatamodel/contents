@@ -1,4 +1,26 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="1" systemVersion="11A491" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithCloudKit="false" userDefinedModelVersionIdentifier="">
-    <elements/>
+    <entity name="AccesoGuardado" representedClassName="AccesoGuardado" syncable="YES">
+        <attribute name="id" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="portero" optional="YES" attributeType="String"/>
+        <attribute name="registradoEn" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="resultado" attributeType="String"/>
+    </entity>
+    <entity name="PerfilGuardado" representedClassName="PerfilGuardado" syncable="YES">
+        <attribute name="apellidos" attributeType="String"/>
+        <attribute name="codigoInstitucional" optional="YES" attributeType="String"/>
+        <attribute name="correo" attributeType="String"/>
+        <attribute name="fechaFinVigencia" attributeType="String"/>
+        <attribute name="id" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="nombres" attributeType="String"/>
+        <attribute name="rol" attributeType="String"/>
+    </entity>
+    <entity name="RegistroTurno" representedClassName="RegistroTurno" syncable="YES">
+        <attribute name="detalle" optional="YES" attributeType="String"/>
+        <attribute name="esVisitante" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="observacion" optional="YES" attributeType="String"/>
+        <attribute name="persona" attributeType="String"/>
+        <attribute name="registradoEn" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="resultado" attributeType="String"/>
+    </entity>
 </model>

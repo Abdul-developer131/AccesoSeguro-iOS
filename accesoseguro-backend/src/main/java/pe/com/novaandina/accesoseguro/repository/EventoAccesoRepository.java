@@ -1,7 +1,10 @@
 package pe.com.novaandina.accesoseguro.repository;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
+
+import org.springframework.data.domain.Limit;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -26,4 +29,15 @@ public interface EventoAccesoRepository extends JpaRepository<EventoAcceso, Long
             where e.codigoQr = :qr and (m is null or m.id = 6)
             """)
     Optional<EventoAcceso> decision(CodigoQr qr);
+
+    /**
+     * "Mis accesos": ingresos y denegaciones con los QR de la cuenta, del más reciente
+     * al más antiguo. Trae portero y motivo en la misma consulta (el motivo puede faltar: ingreso).
+     */
+    @Query("""
+            select e from EventoAcceso e join fetch e.portero left join fetch e.motivo
+            where e.codigoQr.usuario = :usuario
+            order by e.registradoEn desc
+            """)
+    List<EventoAcceso> deUsuario(Usuario usuario, Limit limite);
 }

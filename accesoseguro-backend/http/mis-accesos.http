@@ -1,0 +1,27 @@
+# Pruebas de GET /api/me/accesos ("Mis accesos")
+# Ejecutar con el entorno "local". Antes, registra algunos accesos de Ana desde la app
+# (un ingreso, un QR usado, un rechazo) para ver datos.
+
+### 1. Iniciar sesión como Ana (miembro)
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "miembro@accesoseguro.com", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {% client.global.set("tokenAna", response.body.idToken); %}
+
+### 2. Mis accesos -> 200, del más reciente al más antiguo, con resultado y portero
+GET {{baseUrl}}/api/me/accesos
+Authorization: Bearer {{tokenAna}}
+
+### 3. Iniciar sesión como Julio (portero)
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "seguridad@accesoseguro.com", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {% client.global.set("tokenPortero", response.body.idToken); %}
+
+### 4. El portero no tiene "Mis accesos" -> 403 ROL_NO_PERMITIDO
+GET {{baseUrl}}/api/me/accesos
+Authorization: Bearer {{tokenPortero}}

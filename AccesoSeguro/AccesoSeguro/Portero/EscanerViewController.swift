@@ -113,6 +113,8 @@ final class EscanerViewController: UIViewController, UIImagePickerControllerDele
     }
 
     private func salir() {
+        // Al cerrar sesión se borra lo guardado en el celular, que puede pasar a otro turno (sección 8.3).
+        Persistencia.borrarTodo()
         try? Auth.auth().signOut()
         dismiss(animated: true)
     }

@@ -26,7 +26,12 @@ class CarnetViewController: UIViewController {
         imgQR.image = nil
         lblVigencia.text = ""
         if let perfil {
+            // Viene del login, recién consultado a la API: se guarda en Core Data.
+            Persistencia.guardar(perfil: perfil)
             mostrarPerfil(perfil)
+        } else if let guardado = Persistencia.perfilGuardado() {
+            // Se muestra al instante lo guardado; prepararCarnet lo actualiza desde la API.
+            mostrarPerfil(guardado)
         }
     }
 
@@ -49,7 +54,9 @@ class CarnetViewController: UIViewController {
     private func prepararCarnet() async {
         if perfil == nil {
             do {
-                perfil = try await APIClient.shared.perfil()
+                let actual = try await APIClient.shared.perfil()
+                Persistencia.guardar(perfil: actual)
+                perfil = actual
             } catch {
                 manejarError(error)
                 return
@@ -154,6 +161,8 @@ class CarnetViewController: UIViewController {
     private func cerrarSesion() {
         enPantalla = false
         detenerQR()
+        // Al cerrar sesión se borra lo guardado en el celular (sección 8.3).
+        Persistencia.borrarTodo()
         try? Auth.auth().signOut()
         dismiss(animated: true)
     }
