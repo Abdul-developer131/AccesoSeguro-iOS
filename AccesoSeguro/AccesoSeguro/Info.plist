@@ -7,6 +7,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Para que solo tú puedas mostrar el QR de tu carnet.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Para guardar en Fotos el QR del pase de tu visitante y compartirlo.</string>
 	<key>UIApplicationSceneManifest</key>

@@ -1,5 +1,6 @@
 import UIKit
 import FirebaseAuth
+import LocalAuthentication
 
 class CarnetViewController: UIViewController {
 
@@ -11,6 +12,9 @@ class CarnetViewController: UIViewController {
 
     @IBOutlet weak var lblVigencia: UILabel!
 
+    /// "Mostrar QR": pide Face ID (o el código del celular) antes de mostrar el QR (regla 6.2.3).
+    @IBOutlet weak var btnMostrarQR: UIButton!
+
     /// Lo entrega el Login para no pedir /api/me dos veces. Si es nil, se pide aquí.
     var perfil: Perfil?
 
@@ -20,6 +24,8 @@ class CarnetViewController: UIViewController {
     private var venceLocal: Date?
     private var pidiendoQR = false
     private var enPantalla = false
+    /// true después de Face ID; vuelve a false cuando la app pasa a segundo plano.
+    private var desbloqueado = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -33,6 +39,10 @@ class CarnetViewController: UIViewController {
             // Se muestra al instante lo guardado; prepararCarnet lo actualiza desde la API.
             mostrarPerfil(guardado)
         }
+        mostrarBloqueado()
+        // Si la app pasa a segundo plano, el QR se vuelve a bloquear (regla 6.2.3).
+        NotificationCenter.default.addObserver(self, selector: #selector(bloquear),
+                                               name: UIApplication.didEnterBackgroundNotification, object: nil)
     }
 
     // El QR se pide al aparecer (también al volver del historial) y se descarta
@@ -65,7 +75,51 @@ class CarnetViewController: UIViewController {
         if let perfil {
             mostrarPerfil(perfil)
         }
+        // El QR solo se pide al servidor después de Face ID.
+        guard desbloqueado else {
+            mostrarBloqueado()
+            return
+        }
         await solicitarQR()
+    }
+
+    // MARK: - Face ID (sección 8.4)
+
+    @IBAction func mostrarQR(_ sender: UIButton) {
+        Task { await desbloquear() }
+    }
+
+    /// Face ID con el código del celular como respaldo (.deviceOwnerAuthentication).
+    /// Verifica al dueño del celular; la identidad de la persona la confirma el portero con la foto.
+    private func desbloquear() async {
+        let contexto = LAContext()
+        var error: NSError?
+        // Sin Face ID ni código configurados, cualquiera que tome el celular podría
+        // mostrar el QR: no se muestra (regla 6.2.4).
+        guard contexto.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+            lblVigencia.text = "Para mostrar el QR, configura Face ID o un código en tu iPhone (Ajustes > Face ID y código)."
+            return
+        }
+        do {
+            _ = try await contexto.evaluatePolicy(.deviceOwnerAuthentication,
+                                                  localizedReason: "Desbloquea tu carnet para mostrar el QR")
+            desbloqueado = true
+            btnMostrarQR.isHidden = true
+            await solicitarQR()
+        } catch {
+            lblVigencia.text = "No se pudo verificar tu identidad. Toca Mostrar QR para intentarlo de nuevo."
+        }
+    }
+
+    @objc private func bloquear() {
+        desbloqueado = false
+        detenerQR()
+        mostrarBloqueado()
+    }
+
+    private func mostrarBloqueado() {
+        btnMostrarQR.isHidden = false
+        lblVigencia.text = "Toca Mostrar QR y desbloquea con Face ID."
     }
 
     private func mostrarPerfil(_ perfil: Perfil) {

@@ -106,6 +106,17 @@
                                     <constraint firstAttribute="width" constant="220" id="t3j-JL-OSe"/>
                                 </constraints>
                             </imageView>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="mCa-Bt-002">
+                                <rect key="frame" x="111.66666666666667" y="401" width="170" height="50"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="50" id="mCa-Cn-004"/>
+                                </constraints>
+                                <state key="normal" title="Button"/>
+                                <buttonConfiguration key="configuration" style="filled" image="faceid" catalog="system" title="Mostrar QR" imagePadding="8"/>
+                                <connections>
+                                    <action selector="mostrarQR:" destination="rxy-dJ-8EZ" eventType="touchUpInside" id="mCa-Ac-001"/>
+                                </connections>
+                            </button>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="codigo" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="37b-ZH-HcJ">
                                 <rect key="frame" x="24" y="566" width="345" height="21"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="17"/>
@@ -147,6 +158,8 @@
                             <constraint firstItem="hRI-NP-9UA" firstAttribute="top" secondItem="37b-ZH-HcJ" secondAttribute="bottom" constant="40" id="NLO-Am-6qD"/>
                             <constraint firstItem="hbH-b2-4Bg" firstAttribute="top" secondItem="unr-TV-gEa" secondAttribute="bottom" constant="30" id="RF2-tc-Dmh"/>
                             <constraint firstItem="Bt1-o6-qiW" firstAttribute="centerX" secondItem="Hr9-js-6EP" secondAttribute="centerX" id="Tj2-3n-UMo"/>
+                            <constraint firstItem="mCa-Bt-002" firstAttribute="centerX" secondItem="Bt1-o6-qiW" secondAttribute="centerX" id="mCa-Cn-005"/>
+                            <constraint firstItem="mCa-Bt-002" firstAttribute="centerY" secondItem="Bt1-o6-qiW" secondAttribute="centerY" id="mCa-Cn-006"/>
                             <constraint firstItem="vFW-ZR-Z5e" firstAttribute="trailing" secondItem="37b-ZH-HcJ" secondAttribute="trailing" constant="24" id="XeN-Zj-Veb"/>
                             <constraint firstItem="unr-TV-gEa" firstAttribute="top" secondItem="vFW-ZR-Z5e" secondAttribute="top" constant="40" id="aoN-6q-wMO"/>
                             <constraint firstItem="37b-ZH-HcJ" firstAttribute="leading" secondItem="vFW-ZR-Z5e" secondAttribute="leading" constant="24" id="d8Y-d9-xqf"/>
@@ -163,6 +176,7 @@
                     </view>
                     <navigationItem key="navigationItem" title="Mi QR" id="YdI-fu-z0L"/>
                     <connections>
+                        <outlet property="btnMostrarQR" destination="mCa-Bt-002" id="mCa-Ou-001"/>
                         <outlet property="imgQR" destination="Bt1-o6-qiW" id="QPq-xT-Uii"/>
                         <outlet property="lblEstado" destination="hbH-b2-4Bg" id="c3b-LS-vLq"/>
                         <outlet property="lblNombre" destination="unr-TV-gEa" id="Hqo-Rx-2Cf"/>
@@ -195,15 +209,15 @@
                                                 <label opaque="NO" multipleTouchEnabled="YES" contentMode="left" insetsLayoutMarginsFromSafeArea="NO" text="Title" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="Fim-HJ-KcW">
                                                     <rect key="frame" x="20" y="8" width="25" height="14.333333333333334"/>
                                                     <autoresizingMask key="autoresizingMask"/>
-                                                    <fontDescription key="fontDescription" type="system" pointSize="0.0"/>
+                                                    <fontDescription key="fontDescription" type="boldSystem" pointSize="17"/>
                                                     <nil key="textColor"/>
                                                     <nil key="highlightedColor"/>
                                                 </label>
                                                 <label opaque="NO" multipleTouchEnabled="YES" contentMode="left" insetsLayoutMarginsFromSafeArea="NO" text="Subtitle" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="aib-2d-PCu">
                                                     <rect key="frame" x="19.999999999999996" y="24.333333333333336" width="52.666666666666664" height="18"/>
                                                     <autoresizingMask key="autoresizingMask"/>
-                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
-                                                    <nil key="textColor"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                                                    <color key="textColor" systemColor="secondaryLabelColor"/>
                                                     <nil key="highlightedColor"/>
                                                 </label>
                                             </subviews>
@@ -783,6 +797,7 @@
         <image name="checkmark.circle.fill" catalog="system" width="128" height="123"/>
         <image name="person.crop.square.fill" catalog="system" width="128" height="114"/>
         <image name="photo.on.rectangle" catalog="system" width="128" height="96"/>
+        <image name="faceid" catalog="system" width="128" height="115"/>
         <image name="paperplane.fill" catalog="system" width="128" height="119"/>
         <image name="qrcode" catalog="system" width="128" height="114"/>
         <image name="qrcode.viewfinder" catalog="system" width="128" height="115"/>

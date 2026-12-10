@@ -9,11 +9,35 @@ class LoginViewController: UIViewController {
 
     @IBOutlet weak var lblMensaje: UILabel!
 
+    /// La sesión guardada se revisa una sola vez, al abrir la app.
+    private var sesionRevisada = false
+
     override func viewDidLoad() {
         super.viewDidLoad()
 
         lblMensaje.text = ""
         lblMensaje.isHidden = true
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard !sesionRevisada else { return }
+        sesionRevisada = true
+        restaurarSesion()
+    }
+
+    /// Sesión persistente (regla 6.1.4): Firebase guarda la sesión en el Keychain, así que
+    /// al volver a abrir la app no se piden de nuevo el correo y la contraseña.
+    private func restaurarSesion() {
+        guard Auth.auth().currentUser != nil else { return }
+        if let guardado = Persistencia.perfilGuardado(), guardado.esMiembro {
+            // Miembro: el carnet abre al instante con el perfil guardado en Core Data
+            // y lo actualiza desde la API; el QR sigue pidiendo Face ID.
+            abrirCarnet(con: nil)
+        } else {
+            // Portero (no guarda perfil): la API dice qué pantalla corresponde.
+            Task { await entrarConSesionActual(restaurando: true) }
+        }
     }
 
     private func mostrarError(_ texto: String) {
@@ -56,6 +80,11 @@ class LoginViewController: UIViewController {
         }
 
         // 2. La API decide si PUEDE usar la app y con qué rol (autorización, regla 6.1.2).
+        await entrarConSesionActual(restaurando: false)
+    }
+
+    /// Abre la pantalla del rol del usuario con sesión en Firebase, según GET /api/me.
+    private func entrarConSesionActual(restaurando: Bool) async {
         do {
             let perfil = try await APIClient.shared.perfil()
             txtContraseña.text = ""
@@ -69,6 +98,11 @@ class LoginViewController: UIViewController {
                 mostrarError("Esta cuenta se usa en el portal web, no en la app.")
             }
         } catch {
+            // Al restaurar sin conexión, la sesión se conserva para el próximo intento.
+            if restaurando, let apiError = error as? APIError, !apiError.cierraSesion {
+                mostrarError(error.localizedDescription)
+                return
+            }
             // Sin un perfil válido (no registrada, inactiva, vencida o sin servidor)
             // la sesión de Firebase no se queda abierta (regla 6.1.5).
             cerrarSesion()
@@ -76,7 +110,9 @@ class LoginViewController: UIViewController {
         }
     }
 
-    private func abrirCarnet(con perfil: Perfil) {
+    /// - Parameter perfil: el recién consultado a la API; nil al restaurar la sesión
+    ///   (el carnet usa el guardado en Core Data y lo actualiza).
+    private func abrirCarnet(con perfil: Perfil?) {
         let storyboard = UIStoryboard(name: "Main", bundle: nil)
         let carnetNavVC = storyboard.instantiateViewController(withIdentifier: "CarnetNavVC")
         // Se entrega el perfil al carnet para no pedir /api/me dos veces.
