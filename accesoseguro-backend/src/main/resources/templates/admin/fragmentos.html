@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- Partes comunes del portal: cabecera HTML y barra superior. -->
+<head th:fragment="cabeza(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · AccesoSeguro'">AccesoSeguro</title>
+    <link rel="stylesheet" th:href="@{/admin/css/portal.css}">
+</head>
+<body>
+<header th:fragment="barra" class="barra">
+    <span class="marca">AccesoSeguro · Administración</span>
+    <nav>
+        <a th:href="@{/admin/pases}">Invitaciones y pases</a>
+        <a th:href="@{/admin/pases/nuevo}">Nuevo pase externo</a>
+    </nav>
+    <div class="usuario" th:if="${admin != null}">
+        <span th:text="${admin.nombre}">Administrador</span>
+        <!-- POST con el token CSRF (lo agrega th:action) -->
+        <form th:action="@{/admin/logout}" method="post">
+            <button type="submit" class="enlace">Cerrar sesión</button>
+        </form>
+    </div>
+</header>
+<div th:fragment="avisos">
+    <p class="aviso ok" th:if="${mensaje}" th:text="${mensaje}"></p>
+    <p class="aviso error" th:if="${error}" th:text="${error}"></p>
+</div>
+</body>
+</html>

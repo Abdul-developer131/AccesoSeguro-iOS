@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragmentos :: cabeza('Iniciar sesión')}"></head>
+<body class="centrado">
+<main class="tarjeta login">
+    <h1>AccesoSeguro</h1>
+    <p class="suave">Portal de administración</p>
+    <p class="aviso error" th:if="${error}" th:text="${error}">Correo o contraseña incorrectos.</p>
+    <p class="aviso ok" th:if="${param.salio}">Cerraste sesión.</p>
+    <!-- th:action agrega el token CSRF -->
+    <form th:action="@{/admin/login}" method="post">
+        <label>Correo <input type="email" name="correo" required autofocus></label>
+        <label>Contraseña <input type="password" name="clave" required></label>
+        <button type="submit" class="boton">Ingresar</button>
+    </form>
+</main>
+</body>
+</html>

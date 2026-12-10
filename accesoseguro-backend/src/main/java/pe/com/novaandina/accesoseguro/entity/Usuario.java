@@ -90,6 +90,10 @@ public class Usuario {
         return rol.getId() == Rol.SEGURIDAD;
     }
 
+    public boolean esAdministrador() {
+        return rol.getId() == Rol.ADMINISTRADOR;
+    }
+
     /** Vigencia inclusiva: puede entrar mientras hoy (en Lima) no pase la fecha fin (regla 6.1.7). */
     public boolean estaVigente(LocalDate hoyEnLima) {
         return !hoyEnLima.isAfter(fechaFinVigencia);

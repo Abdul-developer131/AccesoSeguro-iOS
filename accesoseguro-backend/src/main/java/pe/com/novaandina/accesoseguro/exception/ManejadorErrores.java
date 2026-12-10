@@ -7,13 +7,17 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import pe.com.novaandina.accesoseguro.dto.ErrorRespuesta;
 
-/** Convierte las excepciones de la API en respuestas JSON con un formato único. */
-@RestControllerAdvice
+/**
+ * Convierte las excepciones de la API en respuestas JSON con un formato único.
+ * Solo para los @RestController: el portal (Thymeleaf) muestra sus errores en la página.
+ */
+@RestControllerAdvice(annotations = RestController.class)
 public class ManejadorErrores {
 
     private static final Logger log = LoggerFactory.getLogger(ManejadorErrores.class);

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragmentos :: cabeza('Pase de visitante')}"></head>
+<body>
+<header th:replace="~{admin/fragmentos :: barra}"></header>
+<main class="contenido estrecho">
+    <div th:replace="~{admin/fragmentos :: avisos}"></div>
+    <section class="tarjeta pase">
+        <h1 th:text="${pase.visitante}">Raúl Quispe Mamani</h1>
+        <p th:text="${pase.documento}">DNI 45123456</p>
+        <p th:if="${pase.empresa}" th:text="${pase.empresa}">Empresa</p>
+        <p><strong th:text="'Visita: ' + ${pase.fechaVisita}">Visita</strong></p>
+        <p class="suave" th:text="${pase.motivo}">Motivo</p>
+        <img th:src="@{/admin/pases/{id}/qr.png(id=${pase.id})}" alt="QR del pase" width="280" height="280"
+             th:classappend="${usado} ? 'usado'">
+        <p class="aviso error" th:if="${usado}">Este pase ya se usó para ingresar.</p>
+        <p class="suave" th:unless="${usado}">Vale solo ese día, una sola vez. Envíalo a la empresa; el visitante
+            debe presentar su documento en la puerta.</p>
+        <a class="boton" th:href="@{/admin/pases/{id}/qr.png(id=${pase.id})}"
+           th:attr="download='pase-' + ${pase.id} + '.png'">Descargar PNG</a>
+    </section>
+    <p><a th:href="@{/admin/pases}">← Volver a invitaciones y pases</a></p>
+</main>
+</body>
+</html>

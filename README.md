@@ -7,7 +7,7 @@ Proyecto del curso Desarrollo de Aplicaciones Móviles II (Cibertec).
 |---|---|
 | `AccesoSeguro/` | App iOS (Swift, UIKit) |
 | `BD/` | Scripts de la base de datos MySQL |
-| `accesoseguro-backend/` | API REST (Spring Boot) |
+| `accesoseguro-backend/` | API REST (Spring Boot) y portal del administrador (Thymeleaf) |
 
 Todo corre en la misma Mac: MySQL, el backend y el simulador de iOS. Se levanta en este orden: **base de datos → fotos → backend → app**.
 
@@ -128,12 +128,19 @@ En `accesoseguro-backend/http/` están las pruebas (`perfil.http`, `qr.http`, `a
 
 ---
 
+## 5. Portal del administrador
+
+Va dentro del backend: con el backend corriendo, abre **http://localhost:8080/admin** en el navegador de la Mac e inicia sesión con la cuenta del administrador. Ahí se aprueban o rechazan las invitaciones de visitantes y se crean pases para visitantes externos (con su QR en PNG para descargar).
+
+---
+
 ## Cuentas de prueba
 
 Están en Firebase Authentication (proyecto `accesoseguro-daac5`) y en `02_datos_prueba.sql`. La contraseña se pide al equipo.
 
 | Correo | Rol | Caso |
 |---|---|---|
+| `admin@novaandina.test` | Administrador | Portal web |
 | `seguridad@accesoseguro.com` | Seguridad (portero) | Valida, confirma y rechaza |
 | `miembro@accesoseguro.com` | Estudiante (Ana) | Vigente: genera QR |
 | `luis.paredes@novaandina.test` | Estudiante | Vigencia vencida |
@@ -155,6 +162,7 @@ Están en Firebase Authentication (proyecto `accesoseguro-daac5`) y en `02_datos
 | 403 `CUENTA_NO_REGISTRADA` | El usuario de Firebase no está en MySQL | Ejecuta `02` otra vez |
 | 403 `VIGENCIA_VENCIDA` con una cuenta que debería estar vigente | `02` se ejecutó hace días | Ejecuta `01` y `02` otra vez |
 | 500 `FOTO_NO_DISPONIBLE` al validar | Falta la miniatura `_min` del titular | Paso 2 |
+| El portal dice "Esta cuenta no es de administración" | El UID de Firebase del administrador no coincide con `02` | Revisa `firebase_uid` del administrador en `02` y ejecuta `01` y `02` otra vez |
 | La app no conecta con la API | El backend no está corriendo, o falta `NSAllowsLocalNetworking` | Pasos 3 y 4 |
 
 Documentación completa del proyecto (reglas de negocio, modelo de datos y contratos de la API): en el Project del curso.

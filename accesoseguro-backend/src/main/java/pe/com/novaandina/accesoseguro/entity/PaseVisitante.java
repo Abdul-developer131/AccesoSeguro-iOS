@@ -92,6 +92,49 @@ public class PaseVisitante {
         return p;
     }
 
+    /**
+     * El administrador registra a un visitante externo de una empresa: el pase nace
+     * APROBADO y revisado por él mismo (sección 6.5). El QR lo crea el servicio.
+     */
+    public static PaseVisitante crearExterno(Usuario administrador, String nombres, String apellidos,
+            TipoDocumento tipoDocumento, String numeroDocumento, String empresa, String motivo,
+            LocalDate fechaVisita, EstadoPase aprobado, LocalDateTime ahoraUtc) {
+        PaseVisitante p = new PaseVisitante();
+        p.nombres = nombres;
+        p.apellidos = apellidos;
+        p.tipoDocumento = tipoDocumento;
+        p.numeroDocumento = numeroDocumento;
+        p.empresa = empresa;
+        p.motivo = motivo;
+        p.fechaVisita = fechaVisita;
+        p.estado = aprobado;
+        p.registradoPor = administrador;
+        p.registradoEn = ahoraUtc;
+        p.revisadoPor = administrador;
+        p.revisadoEn = ahoraUtc;
+        return p;
+    }
+
+    /** PENDIENTE -> APROBADO, por el administrador. El QR lo crea el servicio. */
+    public void aprobar(Usuario administrador, EstadoPase aprobado, LocalDateTime ahoraUtc) {
+        revisar(administrador, aprobado, ahoraUtc);
+    }
+
+    /** PENDIENTE -> RECHAZADO, con motivo obligatorio (CHECK chk_pase_motivo_rechazo). */
+    public void rechazar(Usuario administrador, EstadoPase rechazado, String motivo, LocalDateTime ahoraUtc) {
+        revisar(administrador, rechazado, ahoraUtc);
+        this.motivoRechazo = motivo;
+    }
+
+    private void revisar(Usuario administrador, EstadoPase nuevo, LocalDateTime ahoraUtc) {
+        if (!estaPendiente()) {
+            throw new IllegalStateException("Solo un pase PENDIENTE se puede revisar");
+        }
+        this.estado = nuevo;
+        this.revisadoPor = administrador;
+        this.revisadoEn = ahoraUtc;
+    }
+
     public boolean estaPendiente() {
         return estado.getId() == EstadoPase.PENDIENTE;
     }

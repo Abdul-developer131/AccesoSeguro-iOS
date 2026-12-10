@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragmentos :: cabeza('Nuevo pase externo')}"></head>
+<body>
+<header th:replace="~{admin/fragmentos :: barra}"></header>
+<main class="contenido estrecho">
+    <h1>Nuevo pase externo</h1>
+    <p class="suave">Para personal de una empresa que viene a dejar, instalar o reparar algo. El pase queda
+        aprobado; vale solo el día de la visita, una sola vez, y el visitante debe presentar su documento.</p>
+    <div th:replace="~{admin/fragmentos :: avisos}"></div>
+
+    <form th:action="@{/admin/pases/nuevo}" th:object="${form}" method="post" class="formulario">
+        <label>Nombres <input type="text" th:field="*{nombres}" maxlength="80"></label>
+        <p class="campo-error" th:if="${#fields.hasErrors('nombres')}" th:errors="*{nombres}"></p>
+
+        <label>Apellidos <input type="text" th:field="*{apellidos}" maxlength="80"></label>
+        <p class="campo-error" th:if="${#fields.hasErrors('apellidos')}" th:errors="*{apellidos}"></p>
+
+        <label>Tipo de documento
+            <select th:field="*{tipoDocumentoId}">
+                <option value="1">DNI</option>
+                <option value="2">Carné de extranjería</option>
+                <option value="3">Pasaporte</option>
+            </select>
+        </label>
+
+        <label>Número de documento <input type="text" th:field="*{numeroDocumento}" maxlength="15"></label>
+        <p class="campo-error" th:if="${#fields.hasErrors('numeroDocumento')}" th:errors="*{numeroDocumento}"></p>
+
+        <label>Empresa <input type="text" th:field="*{empresa}" maxlength="100"></label>
+        <p class="campo-error" th:if="${#fields.hasErrors('empresa')}" th:errors="*{empresa}"></p>
+
+        <label>Motivo de la visita <input type="text" th:field="*{motivo}" maxlength="255"></label>
+        <p class="campo-error" th:if="${#fields.hasErrors('motivo')}" th:errors="*{motivo}"></p>
+
+        <label>Fecha de la visita <input type="date" th:field="*{fechaVisita}"></label>
+        <p class="campo-error" th:if="${#fields.hasErrors('fechaVisita')}" th:errors="*{fechaVisita}"></p>
+
+        <button type="submit" class="boton">Crear pase</button>
+    </form>
+</main>
+</body>
+</html>

@@ -22,6 +22,10 @@ public interface CodigoQrRepository extends JpaRepository<CodigoQr, Long> {
     @Query("select q from CodigoQr q where q.token = :token")
     Optional<CodigoQr> buscarParaActualizar(String token);
 
+    /** QR de un pase (solo los aprobados tienen uno). */
+    @Query("select q from CodigoQr q join fetch q.estado where q.pase.id = :paseId")
+    Optional<CodigoQr> dePase(Integer paseId);
+
     /** QR de varios pases en una sola consulta (para "Mis invitaciones"), con su estado. */
     @Query("select q from CodigoQr q join fetch q.estado where q.pase in :pases")
     List<CodigoQr> deLosPases(Collection<PaseVisitante> pases);

@@ -22,6 +22,17 @@ public interface PaseVisitanteRepository extends JpaRepository<PaseVisitante, In
             """)
     List<PaseVisitante> deInvitante(Usuario invitante);
 
+    /**
+     * Todos los pases para el portal: primero los pendientes (estado 1), luego por fecha
+     * de visita más reciente. Trae estado, documento y responsable con su rol en una consulta.
+     */
+    @Query("""
+            select p from PaseVisitante p join fetch p.estado e join fetch p.tipoDocumento
+            join fetch p.registradoPor r join fetch r.rol
+            order by e.id, p.fechaVisita desc, p.id desc
+            """)
+    List<PaseVisitante> paraPortal();
+
     /** Pases que cuentan para el límite diario (regla 6.5.4): pendientes y aprobados. */
     @Query("""
             select count(p) from PaseVisitante p

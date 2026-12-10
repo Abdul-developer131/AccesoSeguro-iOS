@@ -7,7 +7,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -39,13 +38,6 @@ public class PaseService {
 
     /** Máximo de pases pendientes o aprobados por invitante y día de visita (regla 6.5.4). */
     static final int MAXIMO_POR_DIA = 3;
-    /** Hasta cuántos días adelante se puede invitar. */
-    static final int DIAS_DE_ANTICIPACION = 30;
-
-    private static final short DNI = 1;
-    private static final Pattern FORMATO_DNI = Pattern.compile("\\d{8}");
-    /** Carné de extranjería o pasaporte. */
-    private static final Pattern FORMATO_OTRO = Pattern.compile("[A-Z0-9]{6,12}");
 
     private final CuentaService cuentas;
     private final UsuarioRepository usuarios;
@@ -74,17 +66,9 @@ public class PaseService {
 
         TipoDocumento tipo = tiposDocumento.findById(s.tipoDocumentoId())
                 .orElseThrow(() -> new SolicitudInvalidaException(DatoInvalido.TIPO_DOCUMENTO_INVALIDO));
-        String documento = s.numeroDocumento().strip().toUpperCase();
-        Pattern formato = tipo.getId() == DNI ? FORMATO_DNI : FORMATO_OTRO;
-        if (!formato.matcher(documento).matches()) {
-            throw new SolicitudInvalidaException(DatoInvalido.DOCUMENTO_INVALIDO);
-        }
-
-        LocalDate hoyEnLima = LocalDate.now(reloj.withZone(TiempoConfig.ZONA_LIMA));
+        String documento = ReglasPase.documento(tipo, s.numeroDocumento());
         LocalDate fecha = s.fechaVisita();
-        if (fecha.isBefore(hoyEnLima) || fecha.isAfter(hoyEnLima.plusDays(DIAS_DE_ANTICIPACION))) {
-            throw new SolicitudInvalidaException(DatoInvalido.FECHA_VISITA_INVALIDA);
-        }
+        ReglasPase.validarFecha(fecha, LocalDate.now(reloj.withZone(TiempoConfig.ZONA_LIMA)));
 
         // Bloquear al invitante: si envía dos solicitudes a la vez, la segunda espera
         // aquí y cuenta también el pase de la primera.
@@ -94,8 +78,9 @@ public class PaseService {
         }
 
         LocalDateTime ahora = LocalDateTime.now(reloj).truncatedTo(ChronoUnit.MILLIS);
-        PaseVisitante pase = PaseVisitante.solicitar(invitante, limpiar(s.nombres()), limpiar(s.apellidos()), tipo,
-                documento, limpiar(s.motivo()), fecha, estados.getReferenceById(EstadoPase.PENDIENTE), ahora);
+        PaseVisitante pase = PaseVisitante.solicitar(invitante, ReglasPase.limpiar(s.nombres()),
+                ReglasPase.limpiar(s.apellidos()), tipo, documento, ReglasPase.limpiar(s.motivo()), fecha,
+                estados.getReferenceById(EstadoPase.PENDIENTE), ahora);
         pases.save(pase);
         return PaseRespuesta.desde(pase, null);
     }
@@ -132,10 +117,5 @@ public class PaseService {
             throw new AccesoDenegadoException(MotivoRechazo.ROL_NO_PERMITIDO);
         }
         return usuario;
-    }
-
-    /** Quita espacios al inicio y al final, y deja uno solo entre palabras. */
-    private static String limpiar(String texto) {
-        return texto.strip().replaceAll("\\s+", " ");
     }
 }

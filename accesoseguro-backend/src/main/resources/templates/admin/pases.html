@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragmentos :: cabeza('Invitaciones y pases')}"></head>
+<body>
+<header th:replace="~{admin/fragmentos :: barra}"></header>
+<main class="contenido">
+    <div th:replace="~{admin/fragmentos :: avisos}"></div>
+
+    <h1>Invitaciones pendientes</h1>
+    <p class="suave" th:if="${#lists.isEmpty(pendientes)}">No hay invitaciones por revisar.</p>
+    <table th:unless="${#lists.isEmpty(pendientes)}">
+        <thead>
+        <tr><th>Visitante</th><th>Documento</th><th>Fecha</th><th>Motivo</th><th>Invitado por</th><th>Decisión</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${pendientes}">
+            <td th:text="${p.visitante}">Rosa Medina Paz</td>
+            <td th:text="${p.documento}">DNI 08123456</td>
+            <td th:text="${p.fechaVisita}">09/12/2026</td>
+            <td th:text="${p.motivo}">Feria</td>
+            <td th:text="${p.responsable}">Ana Torres Medina (Estudiante)</td>
+            <td class="acciones">
+                <form th:action="@{/admin/pases/{id}/aprobar(id=${p.id})}" method="post">
+                    <button type="submit" class="boton">Aprobar</button>
+                </form>
+                <form th:action="@{/admin/pases/{id}/rechazar(id=${p.id})}" method="post" class="rechazo">
+                    <input type="text" name="motivo" maxlength="255" required placeholder="Motivo del rechazo">
+                    <button type="submit" class="boton peligro">Rechazar</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h1>Revisados y externos</h1>
+    <p class="suave" th:if="${#lists.isEmpty(revisados)}">Todavía no hay pases revisados.</p>
+    <table th:unless="${#lists.isEmpty(revisados)}">
+        <thead>
+        <tr><th>Visitante</th><th>Documento</th><th>Fecha</th><th>Empresa o invitado por</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${revisados}">
+            <td th:text="${p.visitante}">Carlos Torres Medina</td>
+            <td th:text="${p.documento}">DNI 75123456</td>
+            <td th:text="${p.fechaVisita}">09/12/2026</td>
+            <td th:text="${p.externo} ? ${p.empresa} : ${p.responsable}">Ana Torres Medina (Estudiante)</td>
+            <td><span class="estado" th:classappend="${#strings.toLowerCase(p.estado)}" th:text="${p.estado}">Aprobado</span></td>
+            <td>
+                <a th:if="${p.aprobado and p.externo}" th:href="@{/admin/pases/{id}(id=${p.id})}">Ver QR</a>
+                <span class="suave" th:if="${p.motivoRechazo}" th:text="${p.motivoRechazo}"></span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

@@ -7,9 +7,9 @@
 --    crear cada usuario con su correo y una contraseña de prueba.
 -- 2. Copiar el "User UID" que muestra Firebase y reemplazar cada
 --    'UID_...' de abajo por el UID real.
---    Estado al 02/12/2026: ya tienen UID real el portero (seguridad@),
---    la estudiante vigente (miembro@), Luis, María y Diego. Los demás
---    conservan su marcador hasta que se creen en Firebase.
+--    Estado al 10/12/2026: ya tienen UID real el administrador (admin@),
+--    el portero (seguridad@), la estudiante vigente (miembro@), Luis, María
+--    y Diego. Los demás conservan su marcador hasta que se creen en Firebase.
 -- 3. Poner las fotos en la carpeta de fotos de la API con los nombres
 --    indicados en foto_ruta (y su miniatura con sufijo _min).
 --    Sugerencia: usar fotos de los integrantes del equipo, con su
@@ -33,7 +33,7 @@ INSERT INTO usuario
    fecha_fin_vigencia, foto_ruta)
 VALUES
   -- Administrador (usa el portal, no la app)
-  ('UID_ADMIN', 'admin@novaandina.test', 'A0001', 'Carmen', 'Rojas Salazar',
+  ('47bvXf3zF7WkNHhKlMz7Y1AV6uf1', 'admin@novaandina.test', 'A0001', 'Carmen', 'Rojas Salazar',
    1, '40123456', 5, 1, CURDATE() + INTERVAL 365 DAY, 'fotos/admin.jpg'),
 
   -- Porteros (rol seguridad): uno propio y uno tercerizado sin código

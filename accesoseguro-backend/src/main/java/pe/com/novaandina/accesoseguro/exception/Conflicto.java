@@ -10,7 +10,10 @@ public enum Conflicto {
     DECISION_DISTINTA("Este QR ya tiene otra decisión registrada."),
     LIMITE_PASES("Ya tienes 3 pases para ese día. Anula uno pendiente o elige otra fecha."),
     PASE_NO_ENCONTRADO("El pase no existe o no es tuyo."),
-    PASE_NO_ANULABLE("Solo se puede anular un pase pendiente.");
+    PASE_NO_ANULABLE("Solo se puede anular un pase pendiente."),
+    PASE_INEXISTENTE("El pase no existe."),
+    PASE_YA_REVISADO("Este pase ya fue revisado o anulado."),
+    PASE_FECHA_PASADA("La fecha de la visita ya pasó; no se puede aprobar.");
 
     private final String mensaje;
 
