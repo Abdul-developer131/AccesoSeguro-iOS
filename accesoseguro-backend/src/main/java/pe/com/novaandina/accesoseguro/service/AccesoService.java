@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import pe.com.novaandina.accesoseguro.config.TiempoConfig;
 import pe.com.novaandina.accesoseguro.dto.DecisionRespuesta;
+import pe.com.novaandina.accesoseguro.dto.LecturaTurnoRespuesta;
 import pe.com.novaandina.accesoseguro.dto.ValidacionRespuesta;
 import pe.com.novaandina.accesoseguro.entity.CodigoQr;
 import pe.com.novaandina.accesoseguro.entity.EstadoQr;
@@ -171,6 +173,21 @@ public class AccesoService {
                         motivos.getReferenceById(Denegacion.SUPLANTACION.getId()), observacion, ahora);
         eventos.save(evento);
         return DecisionRespuesta.desde(evento, false);
+    }
+
+    /**
+     * "Mi turno" (sección 8.1): todas las lecturas que registró el portero hoy, en hora de
+     * Lima (ingresos, rechazos y denegaciones automáticas). El instituto cierra antes de la
+     * medianoche, así que el día coincide con el turno. Las de otros porteros no se incluyen.
+     */
+    @Transactional(readOnly = true)
+    public List<LecturaTurnoRespuesta> turno(String uidPortero) {
+        Usuario portero = porteroHabilitado(uidPortero);
+        LocalDate hoyEnLima = LocalDate.now(reloj.withZone(TiempoConfig.ZONA_LIMA));
+        LocalDateTime desde = hoyEnLima.atStartOfDay(TiempoConfig.ZONA_LIMA)
+                .withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime();
+        return eventos.delPortero(portero, desde, desde.plusDays(1)).stream()
+                .map(LecturaTurnoRespuesta::desde).toList();
     }
 
     private Usuario porteroHabilitado(String uid) {

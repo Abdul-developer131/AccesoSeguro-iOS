@@ -4,7 +4,7 @@ import UIKit
 /// Acceso a Core Data (sección 8.3). Todo lo guardado se lee:
 /// - PerfilGuardado: el carnet abre al instante con los datos del último inicio de sesión.
 /// - AccesoGuardado: "Mis accesos" se ve sin conexión.
-/// - RegistroTurno: "Mi turno" del portero y su PDF.
+/// - RegistroTurno: "Mi turno" del portero y su PDF; se ve y se exporta sin conexión.
 ///
 /// Usa el contexto principal: son pocas filas (un perfil, máximo 50 accesos y las
 /// lecturas de un turno), así que guardar es inmediato; la red ya corre fuera del hilo principal.
@@ -62,15 +62,18 @@ enum Persistencia {
 
     // MARK: - Turno del portero
 
-    static func registrarEnTurno(persona: String, detalle: String?, resultado: String,
-                                 observacion: String?, esVisitante: Bool, fecha: Date = Date()) {
-        let registro = RegistroTurno(context: contexto)
-        registro.registradoEn = fecha
-        registro.persona = persona
-        registro.detalle = detalle
-        registro.resultado = resultado
-        registro.observacion = observacion
-        registro.esVisitante = esVisitante
+    /// Reemplaza la caché del turno por lo que devolvió la API (el servidor es la fuente de verdad).
+    static func guardar(turno lecturas: [LecturaTurno]) {
+        borrarTodos(RegistroTurno.self)
+        for lectura in lecturas {
+            let registro = RegistroTurno(context: contexto)
+            registro.registradoEn = lectura.registradoEn
+            registro.persona = lectura.persona
+            registro.detalle = lectura.detalle
+            registro.resultado = lectura.resultado
+            registro.observacion = lectura.observacion
+            registro.esVisitante = lectura.esVisitante
+        }
         guardarCambios()
     }
 

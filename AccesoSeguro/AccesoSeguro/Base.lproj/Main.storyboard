@@ -117,7 +117,7 @@
                                     <action selector="mostrarQR:" destination="rxy-dJ-8EZ" eventType="touchUpInside" id="mCa-Ac-001"/>
                                 </connections>
                             </button>
-                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="codigo" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="37b-ZH-HcJ">
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="codigo" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="37b-ZH-HcJ">
                                 <rect key="frame" x="24" y="566" width="345" height="21"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="17"/>
                                 <color key="textColor" systemColor="secondaryLabelColor"/>
@@ -336,6 +336,11 @@
                         </constraints>
                     </view>
                     <navigationItem key="navigationItem" title="Control de ingreso" id="pEs-Ni-001">
+                        <barButtonItem key="leftBarButtonItem" title="Mi turno" id="pEs-Bb-002">
+                            <connections>
+                                <segue destination="mTu-Vc-001" kind="show" identifier="aMiTurno" id="pEs-Sg-002"/>
+                            </connections>
+                        </barButtonItem>
                         <barButtonItem key="rightBarButtonItem" title="Cerrar sesión" id="pEs-Bb-001">
                             <connections>
                                 <action selector="cerrarSesion:" destination="pEs-Vc-001" id="pEs-Ac-002"/>
@@ -782,6 +787,57 @@
             </objects>
             <point key="canvasLocation" x="4730" y="-800"/>
         </scene>
+        <!--Mi turno-->
+        <scene sceneID="mTu-Sc-001">
+            <objects>
+                <tableViewController storyboardIdentifier="MiTurnoVC" id="mTu-Vc-001" customClass="MiTurnoViewController" customModule="AccesoSeguro" customModuleProvider="target" sceneMemberID="viewController">
+                    <tableView key="view" clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="-1" sectionFooterHeight="-1" estimatedSectionFooterHeight="-1" id="mTu-Tb-001">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <prototypes>
+                            <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="none" indentationWidth="10" reuseIdentifier="CeldaTurno" textLabel="mTu-Lb-001" detailTextLabel="mTu-Lb-002" style="IBUITableViewCellStyleSubtitle" id="mTu-Cl-001">
+                                <rect key="frame" x="0.0" y="50" width="393" height="55.333333333333336"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="mTu-Cl-001" id="mTu-Cv-001">
+                                    <rect key="frame" x="0.0" y="0.0" width="393" height="55.333333333333336"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                    <subviews>
+                                        <label opaque="NO" multipleTouchEnabled="YES" contentMode="left" insetsLayoutMarginsFromSafeArea="NO" text="Nombre de la persona" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="mTu-Lb-001">
+                                            <rect key="frame" x="20" y="8" width="170" height="20.333333333333332"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <fontDescription key="fontDescription" type="boldSystem" pointSize="17"/>
+                                            <nil key="textColor"/>
+                                            <nil key="highlightedColor"/>
+                                        </label>
+                                        <label opaque="NO" multipleTouchEnabled="YES" contentMode="left" insetsLayoutMarginsFromSafeArea="NO" text="08:22 · Ingreso" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="mTu-Lb-002">
+                                            <rect key="frame" x="20" y="30.333333333333332" width="110" height="17"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                                            <color key="textColor" systemColor="secondaryLabelColor"/>
+                                            <nil key="highlightedColor"/>
+                                        </label>
+                                    </subviews>
+                                </tableViewCellContentView>
+                            </tableViewCell>
+                        </prototypes>
+                        <connections>
+                            <outlet property="dataSource" destination="mTu-Vc-001" id="mTu-Ou-001"/>
+                            <outlet property="delegate" destination="mTu-Vc-001" id="mTu-Ou-002"/>
+                        </connections>
+                    </tableView>
+                    <navigationItem key="navigationItem" title="Mi turno" id="mTu-Ni-001">
+                        <barButtonItem key="rightBarButtonItem" title="Exportar PDF" image="richtext.page" catalog="system" id="mTu-Bb-001">
+                            <connections>
+                                <action selector="exportarPDF:" destination="mTu-Vc-001" id="mTu-Ac-001"/>
+                            </connections>
+                        </barButtonItem>
+                    </navigationItem>
+                </tableViewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="mTu-Fr-001" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1941.2213740458014" y="1900"/>
+        </scene>
     </scenes>
     <resources>
         <image name="logo_app" width="540" height="579"/>
@@ -797,6 +853,7 @@
         <image name="checkmark.circle.fill" catalog="system" width="128" height="123"/>
         <image name="person.crop.square.fill" catalog="system" width="128" height="114"/>
         <image name="photo.on.rectangle" catalog="system" width="128" height="96"/>
+        <image name="richtext.page" catalog="system" width="115" height="128"/>
         <image name="faceid" catalog="system" width="128" height="115"/>
         <image name="paperplane.fill" catalog="system" width="128" height="119"/>
         <image name="qrcode" catalog="system" width="128" height="114"/>

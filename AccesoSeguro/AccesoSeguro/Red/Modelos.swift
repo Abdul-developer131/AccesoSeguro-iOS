@@ -53,6 +53,18 @@ nonisolated struct AccesoPropio: Decodable {
     let portero: String
 }
 
+/// GET /api/accesos/turno ("Mi turno" del portero): una lectura de hoy.
+nonisolated struct LecturaTurno: Decodable {
+    let id: Int
+    let registradoEn: Date
+    let persona: String            // titular, visitante o "QR no reconocido"
+    let detalle: String?           // rol y código, o documento del visitante
+    /// INGRESO o el motivo (SUPLANTACION, QR_USADO, QR_INVALIDO...).
+    let resultado: String
+    let observacion: String?
+    let esVisitante: Bool
+}
+
 /// POST /api/accesos/validar. Siempre llega con 200: VALIDADO o DENEGADO.
 nonisolated struct Validacion: Decodable {
     let resultado: String         // VALIDADO o DENEGADO

@@ -40,4 +40,19 @@ public interface EventoAccesoRepository extends JpaRepository<EventoAcceso, Long
             order by e.registradoEn desc
             """)
     List<EventoAcceso> deUsuario(Usuario usuario, Limit limite);
+
+    /**
+     * "Mi turno": lecturas registradas por el portero entre dos instantes (UTC), de la más
+     * reciente a la más antigua. Trae el QR con su titular o su pase y el motivo en una consulta;
+     * el QR falta si el token no existía (QR_INVALIDO).
+     */
+    @Query("""
+            select e from EventoAcceso e
+            left join fetch e.codigoQr q left join fetch q.usuario u left join fetch u.rol
+            left join fetch q.pase p left join fetch p.tipoDocumento
+            left join fetch e.motivo
+            where e.portero = :portero and e.registradoEn >= :desde and e.registradoEn < :hasta
+            order by e.registradoEn desc
+            """)
+    List<EventoAcceso> delPortero(Usuario portero, LocalDateTime desde, LocalDateTime hasta);
 }

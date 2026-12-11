@@ -1,0 +1,26 @@
+# Pruebas de GET /api/accesos/turno ("Mi turno" del portero)
+# Ejecutar con el entorno "local". Antes, haz algunas lecturas como portero desde la app.
+
+### 1. Iniciar sesión como Julio (portero)
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "seguridad@accesoseguro.com", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {% client.global.set("tokenPortero", response.body.idToken); %}
+
+### 2. Mi turno -> 200: lecturas de hoy (hora de Lima) de Julio, de la más reciente a la más antigua
+GET {{baseUrl}}/api/accesos/turno
+Authorization: Bearer {{tokenPortero}}
+
+### 3. Iniciar sesión como Ana (miembro)
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "miembro@accesoseguro.com", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {% client.global.set("tokenAna", response.body.idToken); %}
+
+### 4. Un miembro no tiene turno -> 403 ROL_NO_PERMITIDO
+GET {{baseUrl}}/api/accesos/turno
+Authorization: Bearer {{tokenAna}}

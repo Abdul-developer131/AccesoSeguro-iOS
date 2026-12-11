@@ -96,6 +96,11 @@ final class APIClient {
         try await enviar("POST", "api/accesos/validar", cuerpo: SolicitudToken(token: token))
     }
 
+    /// "Mi turno": las lecturas del portero de hoy (hora de Lima), de la más reciente a la más antigua.
+    func turno() async throws -> [LecturaTurno] {
+        try await enviar("GET", "api/accesos/turno")
+    }
+
     /// El portero confirma que la persona coincide con la foto: registra el ingreso.
     func confirmar(token: String) async throws -> Decision {
         try await enviar("POST", "api/accesos/confirmar", cuerpo: SolicitudToken(token: token))

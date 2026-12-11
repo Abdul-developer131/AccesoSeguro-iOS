@@ -74,6 +74,8 @@ final class EscanerViewController: UIViewController, UIImagePickerControllerDele
            let resultado = segue.destination as? ResultadoViewController,
            let token = ultimoToken, let validacion = ultimaValidacion {
             resultado.configurar(token: token, validacion: validacion)
+        } else if let turno = segue.destination as? MiTurnoViewController {
+            turno.portero = perfil?.nombreCompleto ?? ""
         }
     }
 
@@ -113,7 +115,8 @@ final class EscanerViewController: UIViewController, UIImagePickerControllerDele
     }
 
     private func salir() {
-        // Al cerrar sesión se borra lo guardado en el celular, que puede pasar a otro turno (sección 8.3).
+        // Al cerrar sesión se borra lo guardado en el celular, que puede pasar a otro turno
+        // (sección 8.3). El turno no se pierde: está en el servidor y se vuelve a descargar.
         Persistencia.borrarTodo()
         try? Auth.auth().signOut()
         dismiss(animated: true)
