@@ -7,7 +7,7 @@ enum AvisoVencimiento {
 
     /// Identificador fijo: programar de nuevo reemplaza el aviso anterior.
     private static let identificador = "aviso-vencimiento"
-    private static let diasDeAnticipacion = 7
+    static let diasDeAnticipacion = 7
     /// Cuenta y vigencia cuyo aviso inmediato ya se programó, para no repetirlo en cada apertura.
     private static let claveAvisoInmediato = "avisoVencimientoInmediato"
 
@@ -63,6 +63,18 @@ enum AvisoVencimiento {
         let disparador = UNTimeIntervalNotificationTrigger(timeInterval: espera, repeats: false)
         centro.removePendingNotificationRequests(withIdentifiers: [identificador])
         try? await centro.add(UNNotificationRequest(identifier: identificador, content: contenido, trigger: disparador))
+    }
+
+    /// Días que faltan, en hora de Lima, para el último día de la vigencia: 0 si vence hoy,
+    /// negativo si ya venció. Nil si la fecha no se puede leer.
+    static func diasParaVencer(_ perfil: Perfil) -> Int? {
+        let calendario = calendarioLima
+        let partes = perfil.fechaFinVigencia.split(separator: "-").compactMap { Int($0) }
+        guard partes.count == 3,
+              let ultimoDia = calendario.date(from: DateComponents(year: partes[0], month: partes[1], day: partes[2]))
+        else { return nil }
+        let hoy = calendario.startOfDay(for: Date())
+        return calendario.dateComponents([.day], from: hoy, to: ultimoDia).day
     }
 
     /// Al cerrar sesión: el siguiente usuario del celular no debe recibir avisos de otra cuenta.

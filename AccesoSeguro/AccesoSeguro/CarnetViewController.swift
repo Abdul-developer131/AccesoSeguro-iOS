@@ -128,8 +128,25 @@ class CarnetViewController: UIViewController {
     private func mostrarPerfil(_ perfil: Perfil) {
         lblNombre.text = perfil.nombreCompleto
         // La API solo responde el perfil si la cuenta está activa y vigente.
-        lblEstado.text = "\(perfil.rol.capitalized) · Vigente hasta \(perfil.vigenciaParaMostrar)"
-        lblEstado.textColor = .systemGreen
+        let rol = perfil.rol.capitalized
+        // Indicador del aviso de vencimiento (sección 8.5): queda a la vista aunque se
+        // haya descartado la notificación.
+        if let dias = AvisoVencimiento.diasParaVencer(perfil), dias <= AvisoVencimiento.diasDeAnticipacion {
+            let cuando = dias == 0 ? "Vence hoy" : "Vence el \(perfil.vigenciaParaMostrar)"
+            let contrato = perfil.rol == "ESTUDIANTE" ? "renovar tu matrícula" : "renovar tu contrato"
+            let texto = NSMutableAttributedString(string: "\(rol) · \(cuando)",
+                                                  attributes: [.font: lblEstado.font ?? UIFont.systemFont(ofSize: 19)])
+            texto.append(NSAttributedString(
+                string: "\nAcércate a administración para \(contrato).",
+                attributes: [.font: UIFont.preferredFont(forTextStyle: .footnote)]))
+            lblEstado.numberOfLines = 0
+            lblEstado.lineBreakMode = .byWordWrapping
+            lblEstado.attributedText = texto
+            lblEstado.textColor = .systemOrange
+        } else {
+            lblEstado.text = "\(rol) · Vigente hasta \(perfil.vigenciaParaMostrar)"
+            lblEstado.textColor = .systemGreen
+        }
     }
 
     // MARK: - QR
