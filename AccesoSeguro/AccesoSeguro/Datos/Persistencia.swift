@@ -92,6 +92,7 @@ enum Persistencia {
         borrarTodos(AccesoGuardado.self)
         borrarTodos(RegistroTurno.self)
         guardarCambios()
+        AvisoVencimiento.cancelar()
     }
 
     // MARK: - Apoyo

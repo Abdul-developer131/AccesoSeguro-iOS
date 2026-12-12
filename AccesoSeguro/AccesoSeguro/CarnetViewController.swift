@@ -34,6 +34,7 @@ class CarnetViewController: UIViewController {
         if let perfil {
             // Viene del login, recién consultado a la API: se guarda en Core Data.
             Persistencia.guardar(perfil: perfil)
+            Task { await AvisoVencimiento.programar(para: perfil) }
             mostrarPerfil(perfil)
         } else if let guardado = Persistencia.perfilGuardado() {
             // Se muestra al instante lo guardado; prepararCarnet lo actualiza desde la API.
@@ -66,6 +67,8 @@ class CarnetViewController: UIViewController {
             do {
                 let actual = try await APIClient.shared.perfil()
                 Persistencia.guardar(perfil: actual)
+                // Aparte: el pedido de permiso no debe detener el carnet.
+                Task { await AvisoVencimiento.programar(para: actual) }
                 perfil = actual
             } catch {
                 manejarError(error)

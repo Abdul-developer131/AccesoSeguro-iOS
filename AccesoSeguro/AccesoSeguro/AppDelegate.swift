@@ -8,6 +8,7 @@
 import UIKit
 import CoreData
 import FirebaseCore
+import UserNotifications
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -16,6 +17,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         FirebaseApp.configure()
+        // Para que el aviso de vencimiento se vea también con la app abierta (sección 8.5).
+        UNUserNotificationCenter.current().delegate = self
         return true
     }
 
@@ -71,3 +74,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 }
 
+// MARK: - Notificaciones locales
+
+extension AppDelegate: UNUserNotificationCenterDelegate {
+
+    /// Sin esto iOS solo muestra el aviso con la app en segundo plano.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                            willPresent notification: UNNotification) async
+        -> UNNotificationPresentationOptions {
+        [.banner, .list, .sound]
+    }
+}
