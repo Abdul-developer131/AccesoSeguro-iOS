@@ -21,6 +21,11 @@ final class MiPerfilViewController: UIViewController {
         Task { await cargarFoto() }
     }
 
+    /// Vuelve a abrir la guía inicial (también sirve para mostrarla en la exposición).
+    @IBAction func verGuia(_ sender: Any) {
+        GuiaViewController.presentar(desde: self)
+    }
+
     private func mostrarDatos() {
         guard let perfil = Persistencia.perfilGuardado() else {
             lblNombre.text = "Perfil no disponible"

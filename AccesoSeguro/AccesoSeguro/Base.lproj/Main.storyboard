@@ -911,7 +911,13 @@
                             <constraint firstItem="mPf-Sa-001" firstAttribute="trailing" secondItem="mPf-St-001" secondAttribute="trailing" constant="24" id="mPf-Cn-007"/>
                         </constraints>
                     </view>
-                    <navigationItem key="navigationItem" title="Mi perfil" id="mPf-Ni-001"/>
+                    <navigationItem key="navigationItem" title="Mi perfil" id="mPf-Ni-001">
+                        <barButtonItem key="rightBarButtonItem" title="Ver guía" image="questionmark.circle" catalog="system" id="mPf-Bb-002">
+                            <connections>
+                                <action selector="verGuia:" destination="mPf-Vc-001" id="mPf-Ac-001"/>
+                            </connections>
+                        </barButtonItem>
+                    </navigationItem>
                     <connections>
                         <outlet property="imgFoto" destination="mPf-Im-001" id="mPf-Ou-001"/>
                         <outlet property="lblNombre" destination="mPf-Lb-001" id="mPf-Ou-002"/>
@@ -925,6 +931,80 @@
                 <placeholder placeholderIdentifier="IBFirstResponder" id="mPf-Fr-001" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="2900" y="-800"/>
+        </scene>
+        <!--Guía inicial-->
+        <scene sceneID="gGu-Sc-001">
+            <objects>
+                <pageViewController storyboardIdentifier="GuiaVC" autoresizesArchivedViewToFullSize="NO" transitionStyle="scroll" navigationOrientation="horizontal" spineLocation="none" id="gGu-Vc-001" customClass="GuiaViewController" customModule="AccesoSeguro" customModuleProvider="target" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="gGu-Fr-001" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2900" y="-1700"/>
+        </scene>
+        <!--Página de la guía-->
+        <scene sceneID="gPa-Sc-001">
+            <objects>
+                <viewController storyboardIdentifier="PaginaGuiaVC" id="gPa-Vc-001" customClass="PaginaGuiaViewController" customModule="AccesoSeguro" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="gPa-Vw-001">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="20" translatesAutoresizingMaskIntoConstraints="NO" id="gPa-St-001">
+                                <rect key="frame" x="32" y="280" width="329" height="252"/>
+                                <subviews>
+                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="qrcode" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="gPa-Im-001">
+                                        <rect key="frame" x="0.0" y="0.0" width="329" height="120"/>
+                                        <color key="tintColor" systemColor="systemBlueColor"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="120" id="gPa-Cn-001"/>
+                                        </constraints>
+                                    </imageView>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Título de la página" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="gPa-Lb-001">
+                                        <rect key="frame" x="0.0" y="140" width="329" height="34"/>
+                                        <fontDescription key="fontDescription" type="boldSystem" pointSize="28"/>
+                                        <nil key="textColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Texto de la página" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="gPa-Lb-002">
+                                        <rect key="frame" x="0.0" y="194" width="329" height="58"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                </subviews>
+                            </stackView>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="gPa-Bt-001">
+                                <rect key="frame" x="32" y="712" width="329" height="50"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="50" id="gPa-Cn-002"/>
+                                </constraints>
+                                <state key="normal" title="Button"/>
+                                <buttonConfiguration key="configuration" style="filled" title="Empezar"/>
+                                <connections>
+                                    <action selector="tocarAccion:" destination="gPa-Vc-001" eventType="touchUpInside" id="gPa-Ac-001"/>
+                                </connections>
+                            </button>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="gPa-Sa-001"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="gPa-St-001" firstAttribute="centerY" secondItem="gPa-Sa-001" secondAttribute="centerY" constant="-40" id="gPa-Cn-003"/>
+                            <constraint firstItem="gPa-St-001" firstAttribute="leading" secondItem="gPa-Sa-001" secondAttribute="leading" constant="32" id="gPa-Cn-004"/>
+                            <constraint firstItem="gPa-Sa-001" firstAttribute="trailing" secondItem="gPa-St-001" secondAttribute="trailing" constant="32" id="gPa-Cn-005"/>
+                            <constraint firstItem="gPa-Bt-001" firstAttribute="leading" secondItem="gPa-Sa-001" secondAttribute="leading" constant="32" id="gPa-Cn-006"/>
+                            <constraint firstItem="gPa-Sa-001" firstAttribute="trailing" secondItem="gPa-Bt-001" secondAttribute="trailing" constant="32" id="gPa-Cn-007"/>
+                            <constraint firstItem="gPa-Sa-001" firstAttribute="bottom" secondItem="gPa-Bt-001" secondAttribute="bottom" constant="56" id="gPa-Cn-008"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="btnAccion" destination="gPa-Bt-001" id="gPa-Ou-001"/>
+                        <outlet property="imgIcono" destination="gPa-Im-001" id="gPa-Ou-002"/>
+                        <outlet property="lblTexto" destination="gPa-Lb-002" id="gPa-Ou-003"/>
+                        <outlet property="lblTitulo" destination="gPa-Lb-001" id="gPa-Ou-004"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="gPa-Fr-001" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="3500" y="-1700"/>
         </scene>
     </scenes>
     <resources>
@@ -944,6 +1024,7 @@
         <image name="richtext.page" catalog="system" width="115" height="128"/>
         <image name="faceid" catalog="system" width="128" height="115"/>
         <image name="person.crop.circle" catalog="system" width="128" height="123"/>
+        <image name="questionmark.circle" catalog="system" width="128" height="123"/>
         <image name="person.crop.square" catalog="system" width="128" height="114"/>
         <image name="paperplane.fill" catalog="system" width="128" height="119"/>
         <image name="qrcode" catalog="system" width="128" height="114"/>

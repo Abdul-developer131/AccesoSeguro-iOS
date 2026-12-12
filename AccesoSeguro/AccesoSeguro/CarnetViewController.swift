@@ -26,6 +26,8 @@ class CarnetViewController: UIViewController {
     private var enPantalla = false
     /// true después de Face ID; vuelve a false cuando la app pasa a segundo plano.
     private var desbloqueado = false
+    /// La guía inicial y el aviso de vencimiento se revisan una sola vez por pantalla.
+    private var guiaRevisada = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -34,7 +36,6 @@ class CarnetViewController: UIViewController {
         if let perfil {
             // Viene del login, recién consultado a la API: se guarda en Core Data.
             Persistencia.guardar(perfil: perfil)
-            Task { await AvisoVencimiento.programar(para: perfil) }
             mostrarPerfil(perfil)
         } else if let guardado = Persistencia.perfilGuardado() {
             // Se muestra al instante lo guardado; prepararCarnet lo actualiza desde la API.
@@ -52,6 +53,26 @@ class CarnetViewController: UIViewController {
         super.viewWillAppear(animated)
         enPantalla = true
         Task { await prepararCarnet() }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        revisarGuiaYAviso()
+    }
+
+    /// Primera vez de la cuenta: la guía inicial (sección 8.5). El permiso de notificaciones
+    /// del aviso de vencimiento se pide al cerrarla, para que no aparezca encima de la guía.
+    private func revisarGuiaYAviso() {
+        guard !guiaRevisada, let perfil = perfil ?? Persistencia.perfilGuardado() else { return }
+        guiaRevisada = true
+        if GuiaViewController.debeMostrarse(para: perfil.id) {
+            GuiaViewController.marcarVista(para: perfil.id)
+            GuiaViewController.presentar(desde: self) {
+                Task { await AvisoVencimiento.programar(para: perfil) }
+            }
+        } else {
+            Task { await AvisoVencimiento.programar(para: perfil) }
+        }
     }
 
     override func viewWillDisappear(_ animated: Bool) {
