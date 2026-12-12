@@ -86,6 +86,12 @@ final class APIClient {
         try await enviar("GET", "api/me/accesos")
     }
 
+    /// "Mi perfil": la miniatura JPEG de la foto propia, la misma que ve el portero (solo miembros).
+    /// Llega como imagen, no como JSON; vive solo en memoria.
+    func miFoto() async throws -> Data {
+        try await pedir("GET", "api/me/foto")
+    }
+
     /// Emite un QR nuevo (solo miembros).
     func generarQR() async throws -> CodigoQR {
         try await enviar("POST", "api/qr")
@@ -129,8 +135,21 @@ final class APIClient {
 
     // MARK: - Petición genérica
 
+    /// Petición cuya respuesta es JSON: la convierte al tipo esperado.
     private func enviar<T: Decodable>(_ metodo: String, _ ruta: String,
                                       cuerpo: (any Encodable)? = nil) async throws -> T {
+        let datos = try await pedir(metodo, ruta, cuerpo: cuerpo)
+        do {
+            return try decoder.decode(T.self, from: datos)
+        } catch {
+            print("No se pudo leer la respuesta de \(ruta): \(error)")
+            throw APIError.respuestaInvalida
+        }
+    }
+
+    /// Hace la petición y devuelve el cuerpo tal cual si la respuesta es 2xx; si no, lanza el APIError.
+    private func pedir(_ metodo: String, _ ruta: String,
+                       cuerpo: (any Encodable)? = nil) async throws -> Data {
         var solicitud = URLRequest(url: APIConfig.baseURL.appending(path: ruta))
         solicitud.httpMethod = metodo
         solicitud.setValue("Bearer \(try await tokenDeSesion())", forHTTPHeaderField: "Authorization")
@@ -153,12 +172,7 @@ final class APIClient {
         }
         switch http.statusCode {
         case 200..<300:
-            do {
-                return try decoder.decode(T.self, from: datos)
-            } catch {
-                print("No se pudo leer la respuesta de \(ruta): \(error)")
-                throw APIError.respuestaInvalida
-            }
+            return datos
         case 401:
             throw APIError.noAutorizado
         default:

@@ -41,3 +41,32 @@ Authorization: Bearer {{tokenMaria}}
 
 ### 7. Sin token -> 401
 GET {{baseUrl}}/api/me
+
+### 8. Foto propia de Ana (Mi perfil) -> 200 image/jpeg, Cache-Control: no-store
+###    Requiere fotos/ana_min.jpg. Antes, ejecutar la 1.
+GET {{baseUrl}}/api/me/foto
+Authorization: Bearer {{tokenAna}}
+
+### 9. Iniciar sesión como Julio (portero)
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "seguridad@accesoseguro.com", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {% client.global.set("tokenPortero", response.body.idToken); %}
+
+### 10. El portero no tiene "Mi perfil" de miembro -> 403 ROL_NO_PERMITIDO
+GET {{baseUrl}}/api/me/foto
+Authorization: Bearer {{tokenPortero}}
+
+### 11. Iniciar sesión como Diego (vigente, SIN foto en la carpeta)
+POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseApiKey}}
+Content-Type: application/json
+
+{"email": "diego.ramos@novaandina.test", "password": "{{claveDePrueba}}", "returnSecureToken": true}
+
+> {% client.global.set("tokenDiego", response.body.idToken); %}
+
+### 12. Foto de Diego -> 500 FOTO_NO_DISPONIBLE
+GET {{baseUrl}}/api/me/foto
+Authorization: Bearer {{tokenDiego}}

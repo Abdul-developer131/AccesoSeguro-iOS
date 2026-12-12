@@ -26,13 +26,18 @@ public class FotoService {
 
     /** Miniatura en Base64 para enviarla dentro del JSON (regla 6.3.2). */
     public String miniaturaEnBase64(String fotoRuta) {
+        return Base64.getEncoder().encodeToString(miniatura(fotoRuta));
+    }
+
+    /** Bytes JPEG de la miniatura: los usan validar (en Base64) y Mi perfil (tal cual). */
+    public byte[] miniatura(String fotoRuta) {
         Path archivo = raiz.resolve(rutaMiniatura(fotoRuta)).normalize();
         // Evita que una ruta con ".." lea archivos fuera de la carpeta de fotos.
         if (!archivo.startsWith(raiz)) {
             throw new FotoNoDisponibleException(fotoRuta, null);
         }
         try {
-            return Base64.getEncoder().encodeToString(Files.readAllBytes(archivo));
+            return Files.readAllBytes(archivo);
         } catch (IOException e) {
             throw new FotoNoDisponibleException(archivo.toString(), e);
         }

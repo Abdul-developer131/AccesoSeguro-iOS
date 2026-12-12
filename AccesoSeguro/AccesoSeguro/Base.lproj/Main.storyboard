@@ -174,7 +174,13 @@
                             <constraint firstItem="vFW-ZR-Z5e" firstAttribute="trailing" secondItem="hbH-b2-4Bg" secondAttribute="trailing" constant="24" id="vhU-9e-3ZJ"/>
                         </constraints>
                     </view>
-                    <navigationItem key="navigationItem" title="Mi QR" id="YdI-fu-z0L"/>
+                    <navigationItem key="navigationItem" title="Mi QR" id="YdI-fu-z0L">
+                        <barButtonItem key="rightBarButtonItem" title="Mi perfil" image="person.crop.circle" catalog="system" id="mPf-Bb-001">
+                            <connections>
+                                <segue destination="mPf-Vc-001" kind="show" id="mPf-Sg-001"/>
+                            </connections>
+                        </barButtonItem>
+                    </navigationItem>
                     <connections>
                         <outlet property="btnMostrarQR" destination="mCa-Bt-002" id="mCa-Ou-001"/>
                         <outlet property="imgQR" destination="Bt1-o6-qiW" id="QPq-xT-Uii"/>
@@ -838,6 +844,88 @@
             </objects>
             <point key="canvasLocation" x="1941.2213740458014" y="1900"/>
         </scene>
+        <!--Mi perfil-->
+        <scene sceneID="mPf-Sc-001">
+            <objects>
+                <viewController storyboardIdentifier="MiPerfilVC" id="mPf-Vc-001" customClass="MiPerfilViewController" customModule="AccesoSeguro" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="mPf-Vw-001">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="person.crop.square" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="mPf-Im-001">
+                                <rect key="frame" x="106.66666666666667" y="150" width="180" height="180"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="180" id="mPf-Cn-001"/>
+                                    <constraint firstAttribute="height" constant="180" id="mPf-Cn-002"/>
+                                </constraints>
+                            </imageView>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="mPf-St-001">
+                                <rect key="frame" x="24" y="354" width="345" height="215"/>
+                                <subviews>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Nombre completo" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="mPf-Lb-001">
+                                        <rect key="frame" x="0.0" y="0" width="345" height="28"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2"/>
+                                        <nil key="textColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Estudiante · Código" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="mPf-Lb-002">
+                                        <rect key="frame" x="0.0" y="40" width="345" height="21"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="correo@ejemplo.com" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="mPf-Lb-003">
+                                        <rect key="frame" x="0.0" y="73" width="345" height="21"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Vigente hasta dd/mm/aaaa" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="mPf-Lb-004">
+                                        <rect key="frame" x="0.0" y="106" width="345" height="21"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                        <color key="textColor" systemColor="systemGreenColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Esta es la foto que ve el portero al validar tu QR. Si no te representa, acércate a administración." textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="mPf-Lb-005">
+                                        <rect key="frame" x="0.0" y="139" width="345" height="48"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Cargando foto..." textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="mPf-Lb-006">
+                                        <rect key="frame" x="0.0" y="199" width="345" height="16"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="mPf-Sa-001"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="mPf-Im-001" firstAttribute="top" secondItem="mPf-Sa-001" secondAttribute="top" constant="32" id="mPf-Cn-003"/>
+                            <constraint firstItem="mPf-Im-001" firstAttribute="centerX" secondItem="mPf-Vw-001" secondAttribute="centerX" id="mPf-Cn-004"/>
+                            <constraint firstItem="mPf-St-001" firstAttribute="top" secondItem="mPf-Im-001" secondAttribute="bottom" constant="24" id="mPf-Cn-005"/>
+                            <constraint firstItem="mPf-St-001" firstAttribute="leading" secondItem="mPf-Sa-001" secondAttribute="leading" constant="24" id="mPf-Cn-006"/>
+                            <constraint firstItem="mPf-Sa-001" firstAttribute="trailing" secondItem="mPf-St-001" secondAttribute="trailing" constant="24" id="mPf-Cn-007"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Mi perfil" id="mPf-Ni-001"/>
+                    <connections>
+                        <outlet property="imgFoto" destination="mPf-Im-001" id="mPf-Ou-001"/>
+                        <outlet property="lblNombre" destination="mPf-Lb-001" id="mPf-Ou-002"/>
+                        <outlet property="lblRol" destination="mPf-Lb-002" id="mPf-Ou-003"/>
+                        <outlet property="lblCorreo" destination="mPf-Lb-003" id="mPf-Ou-004"/>
+                        <outlet property="lblVigencia" destination="mPf-Lb-004" id="mPf-Ou-005"/>
+                        <outlet property="lblNota" destination="mPf-Lb-005" id="mPf-Ou-006"/>
+                        <outlet property="lblEstadoFoto" destination="mPf-Lb-006" id="mPf-Ou-007"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="mPf-Fr-001" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2900" y="-800"/>
+        </scene>
     </scenes>
     <resources>
         <image name="logo_app" width="540" height="579"/>
@@ -855,6 +943,8 @@
         <image name="photo.on.rectangle" catalog="system" width="128" height="96"/>
         <image name="richtext.page" catalog="system" width="115" height="128"/>
         <image name="faceid" catalog="system" width="128" height="115"/>
+        <image name="person.crop.circle" catalog="system" width="128" height="123"/>
+        <image name="person.crop.square" catalog="system" width="128" height="114"/>
         <image name="paperplane.fill" catalog="system" width="128" height="119"/>
         <image name="qrcode" catalog="system" width="128" height="114"/>
         <image name="qrcode.viewfinder" catalog="system" width="128" height="115"/>

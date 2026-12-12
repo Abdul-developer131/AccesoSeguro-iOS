@@ -24,11 +24,13 @@ public class PerfilService {
 
     private final CuentaService cuentas;
     private final EventoAccesoRepository eventos;
+    private final FotoService fotos;
     private final Clock reloj;
 
-    public PerfilService(CuentaService cuentas, EventoAccesoRepository eventos, Clock reloj) {
+    public PerfilService(CuentaService cuentas, EventoAccesoRepository eventos, FotoService fotos, Clock reloj) {
         this.cuentas = cuentas;
         this.eventos = eventos;
+        this.fotos = fotos;
         this.reloj = reloj;
     }
 
@@ -56,5 +58,18 @@ public class PerfilService {
         }
         return eventos.deUsuario(usuario, Limit.of(MAXIMO_ACCESOS)).stream()
                 .map(AccesoPropioRespuesta::desde).toList();
+    }
+
+    /**
+     * "Mi perfil" (sección 8.1): miniatura de la foto propia, la misma que ve el portero
+     * al validar. Solo para miembros.
+     */
+    @Transactional(readOnly = true)
+    public byte[] miFoto(String firebaseUid) {
+        Usuario usuario = cuentas.cuentaHabilitada(firebaseUid);
+        if (!usuario.esMiembro()) {
+            throw new AccesoDenegadoException(MotivoRechazo.ROL_NO_PERMITIDO);
+        }
+        return fotos.miniatura(usuario.getFotoRuta());
     }
 }
