@@ -67,14 +67,19 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
             let codigo = titular.codigoInstitucional.map { " · \($0)" } ?? ""
             lblDetalle.text = "\(titular.rol.capitalized)\(codigo)"
         }
-        // Aviso, no bloquea (regla 6.3.9).
-        if let ultimo = validacion.ultimoIngreso {
-            let formato = RelativeDateTimeFormatter()
-            formato.locale = Locale(identifier: "es_PE")
-            formato.unitsStyle = .full
-            lblNota.text = "Último ingreso: \(formato.localizedString(for: ultimo, relativeTo: Date()))"
+        // Avisos, no bloquean (regla 6.3.9 y alerta de suplantación de la sección 5).
+        let formato = RelativeDateTimeFormatter()
+        formato.locale = Locale(identifier: "es_PE")
+        formato.unitsStyle = .full
+        let ingreso = validacion.ultimoIngreso.map {
+            "Último ingreso: \(formato.localizedString(for: $0, relativeTo: Date()))"
+        } ?? "Sin ingresos anteriores"
+        if let suplantacion = validacion.ultimaSuplantacion {
+            let cuando = formato.localizedString(for: suplantacion, relativeTo: Date())
+            lblNota.textColor = .systemOrange
+            lblNota.text = "⚠ Intento de suplantación con esta cuenta \(cuando). Revisa la foto con cuidado.\n\(ingreso)"
         } else {
-            lblNota.text = "Sin ingresos anteriores"
+            lblNota.text = ingreso
         }
 
         if let foto {
@@ -83,6 +88,7 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
             imgFoto.contentMode = .scaleAspectFit
             imgFoto.tintColor = .systemRed
             imgFoto.image = UIImage(systemName: "person.crop.square.badge.exclamationmark")
+            lblNota.textColor = .secondaryLabel
             lblNota.text = "No se pudo mostrar la foto. Vuelve a escanear el QR."
         }
         btnConfirmar.isEnabled = puedeConfirmar
@@ -122,6 +128,7 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
         pintar(color: ingreso ? .systemGreen : .systemRed,
                titulo: ingreso ? "INGRESO REGISTRADO" : "RECHAZADO POR SUPLANTACIÓN")
         let hora = DateFormatter.localizedString(from: decision.registradoEn, dateStyle: .none, timeStyle: .medium)
+        lblNota.textColor = .secondaryLabel
         lblNota.text = decision.yaRegistrado
             ? "Ya estaba registrado a las \(hora)."
             : "Registrado a las \(hora)."

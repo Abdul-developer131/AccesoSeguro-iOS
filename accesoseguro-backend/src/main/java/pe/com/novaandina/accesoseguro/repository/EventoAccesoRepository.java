@@ -20,6 +20,16 @@ public interface EventoAccesoRepository extends JpaRepository<EventoAcceso, Long
     Optional<LocalDateTime> ultimoIngreso(Usuario usuario);
 
     /**
+     * Hora del último rechazo por SUPLANTACION (6) con los QR de la cuenta desde
+     * {@code desde}: alerta para el portero (sección 5); vacío si no hubo.
+     */
+    @Query("""
+            select max(e.registradoEn) from EventoAcceso e
+            where e.codigoQr.usuario = :usuario and e.motivo.id = 6 and e.registradoEn >= :desde
+            """)
+    Optional<LocalDateTime> ultimaSuplantacion(Usuario usuario, LocalDateTime desde);
+
+    /**
      * Decisión del portero sobre un QR consumido: el ingreso (sin motivo) o la
      * SUPLANTACION (6). Se ignoran las denegaciones automáticas (p. ej. QR_USADO)
      * que se registran si alguien vuelve a leer el QR. El LEFT JOIN conserva los ingresos.

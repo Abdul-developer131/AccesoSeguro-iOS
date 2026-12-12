@@ -25,6 +25,7 @@ Content-Type: application/json
 > {% client.global.set("tokenPortero", response.body.idToken); %}
 
 ### 4. El portero valida el QR de Ana -> 200 VALIDADO (con foto)
+###    Si Ana tuvo un rechazo por suplantación en las últimas 24 h, trae también ultimaSuplantacion.
 POST {{baseUrl}}/api/accesos/validar
 Authorization: Bearer {{tokenPortero}}
 Content-Type: application/json

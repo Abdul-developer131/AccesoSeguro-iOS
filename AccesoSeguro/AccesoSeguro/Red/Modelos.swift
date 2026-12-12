@@ -75,6 +75,8 @@ nonisolated struct Validacion: Decodable {
     let visitante: Visitante?     // solo VALIDADO de un pase de visitante (sin foto)
     let fotoMiniatura: String?    // solo VALIDADO: JPEG en Base64
     let ultimoIngreso: Date?      // solo VALIDADO, si la cuenta ya entró antes
+    /// Solo VALIDADO de un miembro: rechazo por suplantación en las últimas 24 h (alerta, no bloquea).
+    let ultimaSuplantacion: Date?
     let confirmarAntesDe: Date?   // solo VALIDADO
 
     var fueValidado: Bool { resultado == "VALIDADO" }

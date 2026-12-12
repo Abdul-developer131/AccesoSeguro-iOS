@@ -43,13 +43,18 @@ public class AccesoService {
     private final FotoService fotos;
     private final Clock reloj;
     private final long ventanaSegundos;
+    private final long horasAlerta;
 
     public AccesoService(CuentaService cuentas, CodigoQrRepository codigos, EstadoQrRepository estados,
             EventoAccesoRepository eventos, MotivoDenegacionRepository motivos, FotoService fotos, Clock reloj,
-            @Value("${accesoseguro.acceso.ventana-confirmacion-segundos}") long ventanaSegundos) {
+            @Value("${accesoseguro.acceso.ventana-confirmacion-segundos}") long ventanaSegundos,
+            @Value("${accesoseguro.acceso.alerta-suplantacion-horas}") long horasAlerta) {
         if (ventanaSegundos <= 0) {
             throw new IllegalArgumentException(
                     "accesoseguro.acceso.ventana-confirmacion-segundos debe ser mayor que 0");
+        }
+        if (horasAlerta <= 0) {
+            throw new IllegalArgumentException("accesoseguro.acceso.alerta-suplantacion-horas debe ser mayor que 0");
         }
         this.cuentas = cuentas;
         this.codigos = codigos;
@@ -59,6 +64,7 @@ public class AccesoService {
         this.fotos = fotos;
         this.reloj = reloj;
         this.ventanaSegundos = ventanaSegundos;
+        this.horasAlerta = horasAlerta;
     }
 
     /**
@@ -215,7 +221,12 @@ public class AccesoService {
         Usuario titular = qr.getUsuario();
         String foto = fotos.miniaturaEnBase64(titular.getFotoRuta());
         var ultimoIngreso = eventos.ultimoIngreso(titular).map(t -> t.toInstant(ZoneOffset.UTC)).orElse(null);
-        return ValidacionRespuesta.validado(datosDe(titular), foto, ultimoIngreso, confirmarAntesDe);
+        // Alerta, no bloquea: un rechazo puede ser un error del portero (sección 5).
+        LocalDateTime desde = LocalDateTime.now(reloj).minusHours(horasAlerta);
+        var ultimaSuplantacion = eventos.ultimaSuplantacion(titular, desde)
+                .map(t -> t.toInstant(ZoneOffset.UTC)).orElse(null);
+        return ValidacionRespuesta.validado(datosDe(titular), foto, ultimoIngreso, ultimaSuplantacion,
+                confirmarAntesDe);
     }
 
     private static ValidacionRespuesta.Titular datosDe(Usuario u) {
