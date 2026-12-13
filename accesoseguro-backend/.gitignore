@@ -36,5 +36,5 @@ build/
 *firebase-service-account*.json
 http/http-client.private.env.json
 
-### Fotos de usuarios (datos personales) ###
-fotos/
+### Fotos de prueba: rostros generados por IA (thispersondoesnotexist.com), de personas que no existen; sí se suben ###
+*.old

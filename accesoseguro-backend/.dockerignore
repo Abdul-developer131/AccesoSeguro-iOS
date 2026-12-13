@@ -1,0 +1,6 @@
+target/
+http/
+HELP.md
+.idea/
+*.iml
+fotos/*.old
