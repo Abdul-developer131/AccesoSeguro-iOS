@@ -52,6 +52,14 @@
                                             <action selector="btnIngresar:" destination="BYZ-38-t0r" eventType="touchUpInside" id="AOv-De-VH9"/>
                                         </connections>
                                     </button>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="lOg-Bt-001">
+                                        <rect key="frame" x="0.0" y="324.66666666666674" width="345" height="34"/>
+                                        <state key="normal" title="Button"/>
+                                        <buttonConfiguration key="configuration" style="plain" title="¿Olvidaste tu contraseña?"/>
+                                        <connections>
+                                            <action selector="olvideContrasena:" destination="BYZ-38-t0r" eventType="touchUpInside" id="lOg-Ac-001"/>
+                                        </connections>
+                                    </button>
                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="9Xg-zs-b1j">
                                         <rect key="frame" x="0.0" y="324.66666666666674" width="345" height="50"/>
                                         <fontDescription key="fontDescription" type="system" pointSize="17"/>

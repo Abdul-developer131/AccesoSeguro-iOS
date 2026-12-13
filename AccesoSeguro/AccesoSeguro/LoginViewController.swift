@@ -70,6 +70,70 @@ class LoginViewController: UIViewController {
         }
     }
 
+    // MARK: - Recuperar contraseña
+
+    /// "¿Olvidaste tu contraseña?": Firebase envía un enlace para que el usuario defina una
+    /// contraseña nueva. Nadie del instituto la conoce (regla 6.1.3). No usa la API.
+    @IBAction func olvideContrasena(_ sender: UIButton) {
+        view.endEditing(true)
+        let alerta = UIAlertController(title: "Recuperar contraseña",
+                                       message: "Te enviaremos un enlace para crear una contraseña nueva.",
+                                       preferredStyle: .alert)
+        let correoEscrito = txtCorreo.text?.trimmingCharacters(in: .whitespacesAndNewlines)
+        alerta.addTextField { campo in
+            campo.placeholder = "Correo"
+            campo.text = correoEscrito
+            campo.keyboardType = .emailAddress
+            campo.autocapitalizationType = .none
+            campo.autocorrectionType = .no
+        }
+        // Se guarda el campo y no la alerta: cuando iOS ejecuta la acción, la alerta ya se
+        // cerró y una referencia débil a ella puede llegar vacía (el correo quedaría en "").
+        let campoCorreo = alerta.textFields?.first
+        alerta.addAction(UIAlertAction(title: "Cancelar", style: .cancel))
+        alerta.addAction(UIAlertAction(title: "Enviar", style: .default) { [weak self] _ in
+            let correo = campoCorreo?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            Task { await self?.enviarEnlace(a: correo) }
+        })
+        present(alerta, animated: true)
+    }
+
+    private func enviarEnlace(a correo: String) async {
+        guard correo.contains("@"), correo.contains(".") else {
+            mostrarError("Escribe tu correo para recuperar tu contraseña.")
+            return
+        }
+        lblMensaje.isHidden = true
+        Auth.auth().languageCode = "es"   // el correo de Firebase llega en español
+        do {
+            try await Auth.auth().sendPasswordReset(withEmail: correo)
+        } catch {
+            switch AuthErrorCode(rawValue: (error as NSError).code) {
+            case .invalidEmail:
+                mostrarError("El correo no tiene un formato válido. Revisa que no tenga espacios ni caracteres extra.")
+                return
+            case .networkError:
+                mostrarError("No se pudo conectar. Revisa tu conexión e intenta de nuevo.")
+                return
+            case .tooManyRequests:
+                mostrarError("Hiciste muchos intentos. Espera unos minutos e intenta de nuevo.")
+                return
+            default:
+                // Otros errores (p. ej. cuenta inexistente) reciben la misma respuesta:
+                // así la pantalla no revela qué correos están registrados.
+                break
+            }
+        }
+        let aviso = UIAlertController(
+            title: "Revisa tu correo",
+            message: "Si el correo está registrado, te enviamos un enlace para crear una contraseña nueva.",
+            preferredStyle: .alert)
+        aviso.addAction(UIAlertAction(title: "Aceptar", style: .default))
+        present(aviso, animated: true)
+    }
+
+    // MARK: - Inicio de sesión
+
     private func iniciarSesion(correo: String, contraseña: String) async {
         // 1. Firebase comprueba el correo y la contraseña: dice QUIÉN es (autenticación).
         do {

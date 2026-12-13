@@ -7,9 +7,9 @@
 --    crear cada usuario con su correo y una contraseña de prueba.
 -- 2. Copiar el "User UID" que muestra Firebase y reemplazar cada
 --    'UID_...' de abajo por el UID real.
---    Estado al 10/12/2026: ya tienen UID real el administrador (admin@),
---    el portero (seguridad@), la estudiante vigente (miembro@), Luis, María
---    y Diego. Los demás conservan su marcador hasta que se creen en Firebase.
+--    Estado al 13/12/2026: ya tienen UID real el administrador (admin@),
+--    el portero (seguridad@), la estudiante vigente (miembro@), Luis, María,
+--    Diego y Armando. Los demás conservan su marcador hasta que se creen en Firebase.
 -- 3. Poner las fotos en la carpeta de fotos de la API con los nombres
 --    indicados en foto_ruta (y su miniatura con sufijo _min).
 --    Sugerencia: usar fotos de los integrantes del equipo, con su
@@ -71,7 +71,12 @@ VALUES
 
   -- Caso 7: personal tercerizado (limpieza) sin código institucional
   ('UID_PERSONAL_TERC', 'jose.lazo@novaandina.test', NULL, 'José', 'Lazo Arias',
-   1, '44567890', 3, 1, CURDATE() + INTERVAL 30 DAY, 'fotos/jose.jpg');
+   1, '44567890', 3, 1, CURDATE() + INTERVAL 30 DAY, 'fotos/jose.jpg'),
+
+  -- Caso 8: estudiante vigente con correo real, para mostrar en la demo que
+  -- llega el correo de "¿Olvidaste tu contraseña?" (los demás correos son inventados)
+  ('z1meqYdZaBMqXGqeqem0YJ3mOtj2', 'armando.paredes.235711@gmail.com', 'I202610007', 'Armando', 'Paredes Luna',
+   1, '75678901', 1, 1, CURDATE() + INTERVAL 60 DAY, 'fotos/armando.jpg');
 
 -- ---------------------------------------------------------------------
 -- Pases de visitante (sección 6.5)
