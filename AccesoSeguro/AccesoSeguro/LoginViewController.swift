@@ -119,11 +119,29 @@ class LoginViewController: UIViewController {
         present(aviso, animated: true)
     }
 
+    // Firebase devuelve sus mensajes en inglés: se traducen los casos del login.
+    private func mensajeDeFirebase(_ error: Error) -> String {
+        switch AuthErrorCode(rawValue: (error as NSError).code) {
+        case .invalidCredential, .wrongPassword, .userNotFound:
+            return "Correo o contraseña incorrectos."
+        case .invalidEmail:
+            return "El formato del correo no es correcto."
+        case .userDisabled:
+            return "Esta cuenta está deshabilitada. Acércate a administración."
+        case .tooManyRequests:
+            return "Hiciste muchos intentos. Espera unos minutos e intenta de nuevo."
+        case .networkError:
+            return "No se pudo conectar. Revisa tu conexión e intenta de nuevo."
+        default:
+            return "No se pudo iniciar sesión. Intenta de nuevo."
+        }
+    }
+
     private func iniciarSesion(correo: String, contraseña: String) async {
         do {
             _ = try await Auth.auth().signIn(withEmail: correo, password: contraseña)
         } catch {
-            mostrarError("Error de acceso: \(error.localizedDescription)")
+            mostrarError(mensajeDeFirebase(error))
             return
         }
 

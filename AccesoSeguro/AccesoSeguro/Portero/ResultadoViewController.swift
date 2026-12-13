@@ -112,7 +112,10 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
         let ingreso = decision.resultado == "INGRESO"
         pintar(color: ingreso ? .systemGreen : .systemRed,
                titulo: ingreso ? "INGRESO REGISTRADO" : "RECHAZADO POR SUPLANTACIÓN")
-        let hora = DateFormatter.localizedString(from: decision.registradoEn, dateStyle: .none, timeStyle: .medium)
+        let formatoHora = DateFormatter()
+        formatoHora.locale = Locale(identifier: "es_PE")
+        formatoHora.dateFormat = "HH:mm:ss"
+        let hora = formatoHora.string(from: decision.registradoEn)
         lblNota.textColor = .secondaryLabel
         lblNota.text = decision.yaRegistrado
             ? "Ya estaba registrado a las \(hora)."

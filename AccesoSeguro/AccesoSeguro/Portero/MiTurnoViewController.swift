@@ -94,7 +94,8 @@ final class MiTurnoViewController: UITableViewController {
             menu.popoverPresentationController?.barButtonItem = sender
             present(menu, animated: true)
         } catch {
-            let alerta = UIAlertController(title: "No se pudo crear el PDF", message: error.localizedDescription,
+            let alerta = UIAlertController(title: "No se pudo crear el PDF",
+                                           message: "Intenta de nuevo. Si el problema sigue, reinicia la app.",
                                            preferredStyle: .alert)
             alerta.addAction(UIAlertAction(title: "Aceptar", style: .default))
             present(alerta, animated: true)

@@ -105,10 +105,10 @@
 				};
 			};
 			buildConfigurationList = 9613C0AC30BA733900C0BC2A /* Build configuration list for PBXProject "AccesoSeguro" */;
-			developmentRegion = en;
+			developmentRegion = es;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				en,
+				es,
 				Base,
 			);
 			mainGroup = 9613C0A830BA733900C0BC2A;

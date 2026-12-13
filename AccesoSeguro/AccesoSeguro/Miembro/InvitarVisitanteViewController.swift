@@ -28,6 +28,7 @@ final class InvitarVisitanteViewController: UIViewController, UITextFieldDelegat
         lblError.text = nil
         let hoy = Date()
         dpFecha.timeZone = Self.zonaLima
+        dpFecha.locale = Locale(identifier: "es_PE")
         dpFecha.minimumDate = hoy
         dpFecha.maximumDate = Calendar.current.date(byAdding: .day, value: 30, to: hoy)
         dpFecha.date = hoy

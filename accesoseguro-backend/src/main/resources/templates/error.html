@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Error · AccesoSeguro</title>
+    <link rel="stylesheet" th:href="@{/admin/css/portal.css}">
+</head>
+<body>
+<main class="centrado">
+    <div class="tarjeta login">
+        <h1 th:text="${status == 404} ? 'Página no encontrada' : (${status == 403} ? 'No tienes permiso para ver esta página' : 'Ocurrió un error')">Ocurrió un error</h1>
+        <p class="suave" th:text="'Código ' + ${status}">Código 500</p>
+        <p><a th:href="@{/admin}">Volver al portal</a></p>
+    </div>
+</main>
+</body>
+</html>
