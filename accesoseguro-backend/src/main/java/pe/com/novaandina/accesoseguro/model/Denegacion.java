@@ -1,11 +1,6 @@
 package pe.com.novaandina.accesoseguro.model;
 
-/**
- * Motivos de acceso denegado en la puerta, con el id fijo del catálogo
- * MOTIVO_DENEGACION y el mensaje que ve el portero (regla 6.3).
- */
 public enum Denegacion {
-
     QR_INVALIDO(1, "El código no es un QR de AccesoSeguro."),
     QR_VENCIDO(2, "El QR venció. Pide que genere uno nuevo."),
     QR_USADO(3, "Este QR ya fue usado."),

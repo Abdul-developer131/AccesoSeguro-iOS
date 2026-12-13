@@ -12,11 +12,6 @@ import pe.com.novaandina.accesoseguro.entity.EventoAcceso;
 import pe.com.novaandina.accesoseguro.entity.PaseVisitante;
 import pe.com.novaandina.accesoseguro.entity.Usuario;
 
-/**
- * Una lectura de "Mi turno" (GET /api/accesos/turno).
- * {@code resultado}: INGRESO o el motivo (SUPLANTACION, QR_USADO, QR_INVALIDO...).
- * Los campos nulos no se envían.
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record LecturaTurnoRespuesta(
         Long id,
@@ -26,13 +21,11 @@ public record LecturaTurnoRespuesta(
         String resultado,
         String observacion,
         boolean esVisitante) {
-
     public static LecturaTurnoRespuesta desde(EventoAcceso e) {
         String resultado = e.esIngreso() ? "INGRESO" : e.getMotivo().getNombre();
         Instant cuando = e.getRegistradoEn().toInstant(ZoneOffset.UTC);
         CodigoQr qr = e.getCodigoQr();
         if (qr == null) {
-            // El token leído no existía (QR_INVALIDO): no hay titular.
             return new LecturaTurnoRespuesta(e.getId(), cuando, "QR no reconocido", null, resultado, null, false);
         }
         if (qr.esDeVisitante()) {

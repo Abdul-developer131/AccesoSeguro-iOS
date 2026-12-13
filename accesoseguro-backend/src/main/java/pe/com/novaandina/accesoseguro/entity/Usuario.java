@@ -13,15 +13,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-/**
- * Cuenta de un miembro, portero o administrador (sección 9.2).
- *
- * <p>Los tiempos se guardan en UTC (sección 9.5).
- */
 @Entity
 @Table(name = "usuario")
 public class Usuario {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -65,7 +59,6 @@ public class Usuario {
     @Column(name = "primer_ingreso_en")
     private LocalDateTime primerIngresoEn;
 
-    // Los llena MySQL (DEFAULT y ON UPDATE CURRENT_TIMESTAMP); la API solo los lee.
     @Column(name = "creado_en", nullable = false, insertable = false, updatable = false)
     private LocalDateTime creadoEn;
 
@@ -73,14 +66,12 @@ public class Usuario {
     private LocalDateTime actualizadoEn;
 
     protected Usuario() {
-        // requerido por JPA
     }
 
     public boolean estaActivo() {
         return estado.getId() == EstadoUsuario.ACTIVO;
     }
 
-    /** Estudiante, docente o personal: los únicos que tienen carnet QR (sección 9.3). */
     public boolean esMiembro() {
         short idRol = rol.getId();
         return idRol == Rol.ESTUDIANTE || idRol == Rol.DOCENTE || idRol == Rol.PERSONAL;
@@ -94,22 +85,18 @@ public class Usuario {
         return rol.getId() == Rol.ADMINISTRADOR;
     }
 
-    /** Vigencia inclusiva: puede entrar mientras hoy (en Lima) no pase la fecha fin (regla 6.1.7). */
     public boolean estaVigente(LocalDate hoyEnLima) {
         return !hoyEnLima.isAfter(fechaFinVigencia);
     }
 
-    /** Portal: activar o desactivar la cuenta (revocación inmediata, regla 6.1.5). */
     public void cambiarEstado(EstadoUsuario nuevo) {
         this.estado = nuevo;
     }
 
-    /** Portal: nueva fecha fin de vigencia (inclusiva, regla 6.1.7). */
     public void cambiarVigencia(LocalDate nuevaFecha) {
         this.fechaFinVigencia = nuevaFecha;
     }
 
-    /** Registra el primer uso de la cuenta; las llamadas posteriores no lo cambian. */
     public void registrarPrimerIngreso(LocalDateTime ahoraUtc) {
         if (primerIngresoEn == null) {
             primerIngresoEn = ahoraUtc;

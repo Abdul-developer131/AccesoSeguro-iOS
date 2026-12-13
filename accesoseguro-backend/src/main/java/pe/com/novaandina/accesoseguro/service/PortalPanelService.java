@@ -24,10 +24,8 @@ import pe.com.novaandina.accesoseguro.repository.MotivoDenegacionRepository;
 import pe.com.novaandina.accesoseguro.repository.PaseVisitanteRepository;
 import pe.com.novaandina.accesoseguro.repository.UsuarioRepository;
 
-/** Panel del portal: estadísticas del día y de los últimos 7 días (sección 7.3). */
 @Service
 public class PortalPanelService {
-
     public static final int DIAS = 7;
     private static final short SUPLANTACION = 6;
     private static final DateTimeFormatter ETIQUETA_DIA =
@@ -48,7 +46,6 @@ public class PortalPanelService {
         this.reloj = reloj;
     }
 
-    /** Barras de un día: {@code pct...} es el ancho relativo al día con más eventos. */
     public record Dia(String etiqueta, LocalDate fecha, int ingresos, int denegados, int pctIngresos, int pctDenegados) {
     }
 
@@ -67,7 +64,6 @@ public class PortalPanelService {
         LocalDateTime desde = PortalEventoService.inicioDelDia(inicio);
         LocalDateTime hasta = PortalEventoService.inicioDelDia(hoy.plusDays(1));
 
-        // Eventos de la semana agrupados por día de Lima y por motivo.
         Map<LocalDate, int[]> porDia = new TreeMap<>();
         for (int i = 0; i < DIAS; i++) {
             porDia.put(inicio.plusDays(i), new int[2]);
@@ -110,7 +106,7 @@ public class PortalPanelService {
         }
         motivosSemana.sort((a, b) -> Integer.compare(b.cantidad(), a.cantidad()));
 
-        // OBJ 3: promedio de (registrado_en - validado_en) en ingresos y suplantaciones.
+        // OBJ 3: solo ingresos y suplantaciones, decididos por el portero.
         List<Object[]> decididos = eventos.decididos(desde, hasta);
         String tiempo = "—";
         if (!decididos.isEmpty()) {

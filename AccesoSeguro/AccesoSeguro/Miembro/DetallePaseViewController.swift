@@ -1,9 +1,6 @@
 import UIKit
 
-/// QR de un pase aprobado (escena en Main.storyboard, sección 6.5). El invitante
-/// lo comparte con su visitante desde el menú de iOS (UIActivityViewController).
 final class DetallePaseViewController: UIViewController {
-
     @IBOutlet weak var lblNombre: UILabel!
     @IBOutlet weak var lblDocumento: UILabel!
     @IBOutlet weak var lblFecha: UILabel!
@@ -11,7 +8,6 @@ final class DetallePaseViewController: UIViewController {
     @IBOutlet weak var lblEstado: UILabel!
     @IBOutlet weak var btnCompartir: UIButton!
 
-    /// Lo entrega "Mis invitaciones" en prepare(for:sender:). Siempre un pase aprobado.
     var pase: Pase?
 
     override func viewDidLoad() {
@@ -22,7 +18,6 @@ final class DetallePaseViewController: UIViewController {
         lblFecha.text = "Visita: \(pase.fechaVisitaParaMostrar)"
         imgQR.image = GeneradorQR.imagen(texto: qr.token, escala: 20)
         if qr.usado {
-            // Un solo uso: ya no sirve para entrar.
             imgQR.alpha = 0.25
             lblEstado.text = "Este pase ya se usó para ingresar."
             btnCompartir.isEnabled = false
@@ -33,14 +28,11 @@ final class DetallePaseViewController: UIViewController {
 
     @IBAction func compartir(_ sender: UIButton) {
         guard let pase, let imagen = imagenParaCompartir(pase) else { return }
-        // "Guardar imagen" del menú requiere NSPhotoLibraryAddUsageDescription (Info.plist).
         let menu = UIActivityViewController(activityItems: [imagen], applicationActivities: nil)
         menu.popoverPresentationController?.sourceView = sender
         present(menu, animated: true)
     }
 
-    /// QR con un margen blanco y los datos del pase debajo, para que el visitante
-    /// sepa para quién y para qué día es. Se genera en memoria al compartir.
     private func imagenParaCompartir(_ pase: Pase) -> UIImage? {
         guard let qr = pase.qr, let codigo = GeneradorQR.imagen(texto: qr.token, escala: 20) else { return nil }
         let ancho: CGFloat = 600
@@ -60,7 +52,6 @@ final class DetallePaseViewController: UIViewController {
         return lienzo.image { contexto in
             UIColor.white.setFill()
             contexto.fill(CGRect(x: 0, y: 0, width: ancho, height: alto))
-            // Sin interpolación: los módulos del QR se mantienen nítidos al escalar.
             contexto.cgContext.interpolationQuality = .none
             codigo.draw(in: CGRect(x: margen, y: margen, width: ladoQR, height: ladoQR))
 

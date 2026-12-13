@@ -1,13 +1,6 @@
 import UIKit
 
-/// Resultado de la validación (escena "Resultado" en Main.storyboard, regla 6.3).
-/// Con VALIDADO muestra la foto (o, si es un visitante, sus datos para compararlos
-/// con el DNI) y deja confirmar o rechazar; con DENEGADO muestra el motivo, ya
-/// registrado por el servidor. El diseño está en el storyboard; aquí
-/// solo cambia lo que depende del resultado (textos, colores, botones visibles).
-/// La tarjeta entra con UIKit Dynamics (sección 8.5).
 final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate {
-
     @IBOutlet weak var tarjeta: UIView!
     @IBOutlet weak var imgFoto: UIImageView!
     @IBOutlet weak var lblTitulo: UILabel!
@@ -21,18 +14,15 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
     private var validacion: Validacion?
     private var foto: UIImage?
 
-    /// Sin foto no hay confirmación (regla 6.3.5); el visitante no tiene foto:
-    /// se compara con su DNI (sección 6.5).
+    // Sin foto no hay confirmación (regla 6.3.5); al visitante se le compara con su DNI.
     private var puedeConfirmar: Bool { validacion?.esVisitante == true || foto != nil }
 
     private var animador: UIDynamicAnimator?
     private var animado = false
 
-    /// Lo llama el escáner en prepare(for:sender:) antes de mostrar la pantalla.
     func configurar(token: String, validacion: Validacion) {
         self.token = token
         self.validacion = validacion
-        // La foto llega dentro de la respuesta y vive solo en memoria (sección 8.2).
         self.foto = validacion.datosFoto.flatMap { UIImage(data: $0) }
     }
 
@@ -54,8 +44,6 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
         }
     }
 
-    // MARK: - Estados
-
     private func mostrarValidado(_ validacion: Validacion) {
         if validacion.esVisitante, let visitante = validacion.visitante {
             mostrarVisitante(visitante)
@@ -67,7 +55,6 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
             let codigo = titular.codigoInstitucional.map { " · \($0)" } ?? ""
             lblDetalle.text = "\(titular.rol.capitalized)\(codigo)"
         }
-        // Avisos, no bloquean (regla 6.3.9 y alerta de suplantación de la sección 5).
         let formato = RelativeDateTimeFormatter()
         formato.locale = Locale(identifier: "es_PE")
         formato.unitsStyle = .full
@@ -94,7 +81,6 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
         btnConfirmar.isEnabled = puedeConfirmar
     }
 
-    /// Pase de visitante (sección 6.5): sin foto; el portero compara nombre y documento con el DNI físico.
     private func mostrarVisitante(_ visitante: Visitante) {
         pintar(color: .systemGreen, titulo: "VISITANTE")
         imgFoto.contentMode = .scaleAspectFit
@@ -122,7 +108,6 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
     }
 
     private func mostrarDecision(_ decision: Decision) {
-        // El contenido cambia de tamaño: la tarjeta debe volver a Auto Layout.
         soltarAnimacion()
         let ingreso = decision.resultado == "INGRESO"
         pintar(color: ingreso ? .systemGreen : .systemRed,
@@ -136,7 +121,6 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
         btnRechazar.isHidden = true
     }
 
-    /// Color del resultado: el grosor y las esquinas del borde están en el storyboard.
     private func pintar(color: UIColor, titulo: String) {
         lblTitulo.text = titulo
         lblTitulo.textColor = color
@@ -155,8 +139,6 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
         default: return "Acceso denegado"
         }
     }
-
-    // MARK: - Confirmar o rechazar
 
     @IBAction func confirmar(_ sender: UIButton) {
         Task { await decidir(confirmar: true, observacion: nil) }
@@ -190,7 +172,6 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
             }
             mostrarDecision(decision)
         } catch {
-            // Se puede reintentar sin duplicar nada: la API es idempotente (regla 6.3.7).
             btnConfirmar.isEnabled = puedeConfirmar
             btnRechazar.isEnabled = true
             let alerta = UIAlertController(title: "No se registró la decisión",
@@ -204,14 +185,8 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
         navigationController?.popViewController(animated: true)
     }
 
-    // MARK: - Animación (UIKit Dynamics)
-
-    /// Válido: la tarjeta cae y se ajusta a su lugar (UISnapBehavior).
-    /// Denegado: cae con gravedad y rebota contra un límite (UIGravityBehavior + UICollisionBehavior).
     private func animarEntrada(rebote: Bool) {
         view.layoutIfNeeded()
-        // Las coordenadas de UIKit Dynamics son las de la vista de referencia:
-        // se usa la vista que contiene a la tarjeta para que center y destino coincidan.
         guard let referencia = tarjeta.superview else { return }
         let destino = tarjeta.center
         tarjeta.center = CGPoint(x: destino.x, y: destino.y - view.bounds.height)
@@ -241,8 +216,6 @@ final class ResultadoViewController: UIViewController, UIDynamicAnimatorDelegate
         self.animador = animador
     }
 
-    /// Cuando la tarjeta se detiene, se quitan los comportamientos: si UIKit Dynamics
-    /// la siguiera sujetando, no podría crecer cuando cambia el contenido.
     func dynamicAnimatorDidPause(_ animator: UIDynamicAnimator) {
         soltarAnimacion()
     }

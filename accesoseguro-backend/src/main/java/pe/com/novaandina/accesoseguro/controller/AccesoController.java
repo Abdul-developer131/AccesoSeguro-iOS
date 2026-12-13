@@ -22,32 +22,27 @@ import pe.com.novaandina.accesoseguro.service.AccesoService;
 @RestController
 @RequestMapping("/api/accesos")
 public class AccesoController {
-
     private final AccesoService accesos;
 
     public AccesoController(AccesoService accesos) {
         this.accesos = accesos;
     }
 
-    /** Valida un QR leído por el portero. Responde 200 tanto si se valida como si se deniega. */
     @PostMapping("/validar")
     ValidacionRespuesta validar(@AuthenticationPrincipal Jwt token, @Valid @RequestBody ValidarSolicitud solicitud) {
         return accesos.validar(token.getSubject(), solicitud.token());
     }
 
-    /** Registra el ingreso y consume el QR. Idempotente. */
     @PostMapping("/confirmar")
     DecisionRespuesta confirmar(@AuthenticationPrincipal Jwt token, @Valid @RequestBody ConfirmarSolicitud solicitud) {
         return accesos.confirmar(token.getSubject(), solicitud.token());
     }
 
-    /** Registra la suplantación (con observación opcional) y consume el QR. Idempotente. */
     @PostMapping("/rechazar")
     DecisionRespuesta rechazar(@AuthenticationPrincipal Jwt token, @Valid @RequestBody RechazarSolicitud solicitud) {
         return accesos.rechazar(token.getSubject(), solicitud.token(), solicitud.observacion());
     }
 
-    /** "Mi turno": las lecturas del portero de hoy (hora de Lima), de la más reciente a la más antigua. */
     @GetMapping("/turno")
     List<LecturaTurnoRespuesta> turno(@AuthenticationPrincipal Jwt token) {
         return accesos.turno(token.getSubject());

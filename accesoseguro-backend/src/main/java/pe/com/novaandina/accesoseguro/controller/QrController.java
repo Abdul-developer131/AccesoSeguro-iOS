@@ -14,14 +14,12 @@ import pe.com.novaandina.accesoseguro.service.QrService;
 @RestController
 @RequestMapping("/api")
 public class QrController {
-
     private final QrService qrs;
 
     public QrController(QrService qrs) {
         this.qrs = qrs;
     }
 
-    /** Emite un QR nuevo para el miembro autenticado; 201 porque crea un registro. */
     @PostMapping("/qr")
     @ResponseStatus(HttpStatus.CREATED)
     QrRespuesta emitir(@AuthenticationPrincipal Jwt token) {

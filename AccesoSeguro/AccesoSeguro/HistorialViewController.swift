@@ -1,17 +1,9 @@
 import UIKit
 
-/// "Mis accesos" (escena en Main.storyboard, sección 8.1): ingresos y también los
-/// intentos denegados con la cuenta (p. ej. una suplantación).
-///
-/// La tabla siempre lee de Core Data (AccesoGuardado). Al abrir la pantalla se pide
-/// la lista a la API (GET /api/me/accesos) y se reemplaza la caché; sin conexión se
-/// muestra lo último guardado (sección 8.3).
 class HistorialViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
-
     @IBOutlet weak var tblHistorial: UITableView!
 
     private var accesos: [AccesoGuardado] = []
-    /// Mensaje del último intento fallido de actualizar desde la API, o nil.
     private var sinConexion: String?
 
     private let formatoFecha: DateFormatter = {
@@ -25,7 +17,6 @@ class HistorialViewController: UIViewController, UITableViewDataSource, UITableV
         super.viewDidLoad()
         tblHistorial.dataSource = self
         tblHistorial.delegate = self
-        // Primero lo guardado (aparece al instante), luego lo actualizado.
         mostrarGuardados()
         Task { await actualizar() }
     }
@@ -36,7 +27,6 @@ class HistorialViewController: UIViewController, UITableViewDataSource, UITableV
             Persistencia.guardar(accesos: lista)
             sinConexion = nil
         } catch {
-            // Sin conexión (o error de la API): se queda lo guardado.
             sinConexion = error.localizedDescription
         }
         mostrarGuardados()
@@ -57,8 +47,6 @@ class HistorialViewController: UIViewController, UITableViewDataSource, UITableV
             tblHistorial.backgroundView = nil
         }
     }
-
-    // MARK: - Tabla
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         accesos.count

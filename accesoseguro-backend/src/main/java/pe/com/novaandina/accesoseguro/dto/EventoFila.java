@@ -8,10 +8,6 @@ import pe.com.novaandina.accesoseguro.entity.CodigoQr;
 import pe.com.novaandina.accesoseguro.entity.EventoAcceso;
 import pe.com.novaandina.accesoseguro.entity.Usuario;
 
-/**
- * Una fila de la bitácora del portal. La hora va en hora de Lima. {@code usuarioId} solo
- * existe si el QR era el carnet de un miembro (para enlazar a su ficha).
- */
 public record EventoFila(
         Long id,
         String fechaHora,
@@ -23,11 +19,9 @@ public record EventoFila(
         String observacion,
         boolean visitante,
         Integer usuarioId) {
-
     private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 
     public static EventoFila desde(EventoAcceso e) {
-        // Persona y detalle se arman igual que en "Mi turno" de la app.
         LecturaTurnoRespuesta lectura = LecturaTurnoRespuesta.desde(e);
         String fecha = e.getRegistradoEn().atOffset(ZoneOffset.UTC)
                 .atZoneSameInstant(TiempoConfig.ZONA_LIMA).format(FORMATO);
@@ -40,7 +34,6 @@ public record EventoFila(
                 lectura.esVisitante(), usuarioId);
     }
 
-    /** INGRESO o el nombre del motivo, en palabras para el administrador. */
     public static String textoResultado(String codigo) {
         return switch (codigo) {
             case "INGRESO" -> "Ingreso";

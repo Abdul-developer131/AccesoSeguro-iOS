@@ -1,7 +1,5 @@
 import Foundation
 
-/// Texto para mostrar el resultado de una lectura en la puerta: INGRESO, SUPLANTACION
-/// o el motivo de una denegación automática (catálogo MOTIVO_DENEGACION, sección 9.1).
 nonisolated func textoResultado(_ codigo: String) -> String {
     switch codigo {
     case "INGRESO": return "Ingreso"

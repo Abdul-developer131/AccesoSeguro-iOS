@@ -13,12 +13,7 @@ import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 
-/**
- * Dibuja el QR de un pase como PNG con ZXing, para que el administrador lo descargue
- * y lo envíe a la empresa (sección 6.5). Mismo nivel de corrección que la app ("M").
- */
 final class QrImagen {
-
     private static final int LADO = 480;
 
     private QrImagen() {

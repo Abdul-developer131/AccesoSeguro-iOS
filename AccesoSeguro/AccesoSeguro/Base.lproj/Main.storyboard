@@ -841,7 +841,7 @@
                         </connections>
                     </tableView>
                     <navigationItem key="navigationItem" title="Mi turno" id="mTu-Ni-001">
-                        <barButtonItem key="rightBarButtonItem" title="Exportar PDF" image="richtext.page" catalog="system" id="mTu-Bb-001">
+                        <barButtonItem key="rightBarButtonItem" title="Exportar PDF" id="mTu-Bb-001">
                             <connections>
                                 <action selector="exportarPDF:" destination="mTu-Vc-001" id="mTu-Ac-001"/>
                             </connections>
@@ -1029,7 +1029,6 @@
         <image name="checkmark.circle.fill" catalog="system" width="128" height="123"/>
         <image name="person.crop.square.fill" catalog="system" width="128" height="114"/>
         <image name="photo.on.rectangle" catalog="system" width="128" height="96"/>
-        <image name="richtext.page" catalog="system" width="115" height="128"/>
         <image name="faceid" catalog="system" width="128" height="115"/>
         <image name="person.crop.circle" catalog="system" width="128" height="123"/>
         <image name="questionmark.circle" catalog="system" width="128" height="123"/>

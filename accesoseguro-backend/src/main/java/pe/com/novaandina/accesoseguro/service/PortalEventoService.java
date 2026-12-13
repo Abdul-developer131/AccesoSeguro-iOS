@@ -20,12 +20,9 @@ import pe.com.novaandina.accesoseguro.repository.EventoAccesoRepository;
 import pe.com.novaandina.accesoseguro.repository.MotivoDenegacionRepository;
 import pe.com.novaandina.accesoseguro.repository.UsuarioRepository;
 
-/** Bitácora de ingresos y denegados del portal, con alertas de seguridad (sección 7.3, OBJ 2). */
 @Service
 public class PortalEventoService {
-
     public static final int POR_PAGINA = 50;
-    /** Días hacia atrás de las alertas de seguridad. */
     public static final int DIAS_ALERTAS = 7;
     private static final int MAXIMO_ALERTAS = 20;
 
@@ -42,10 +39,6 @@ public class PortalEventoService {
         this.reloj = reloj;
     }
 
-    /**
-     * Filtros de la bitácora. Fechas en hora de Lima (inclusivas). {@code resultado}: vacío
-     * (todos), INGRESOS, DENEGADOS o el id de un motivo.
-     */
     public record Filtro(LocalDate desde, LocalDate hasta, String resultado, Integer porteroId, String texto) {
     }
 
@@ -73,7 +66,6 @@ public class PortalEventoService {
                 try {
                     motivoId = Short.valueOf(resultado);
                 } catch (NumberFormatException e) {
-                    // valor desconocido: sin filtro
                 }
             }
         }
@@ -84,14 +76,12 @@ public class PortalEventoService {
                 .map(EventoFila::desde);
     }
 
-    /** Suplantaciones y QR no reconocidos de los últimos días. */
     @Transactional(readOnly = true)
     public List<EventoFila> alertas() {
         LocalDateTime desde = inicioDelDia(hoyEnLima().minusDays(DIAS_ALERTAS - 1L));
         return eventos.alertas(desde, Limit.of(MAXIMO_ALERTAS)).stream().map(EventoFila::desde).toList();
     }
 
-    /** Opción del filtro "Resultado": id del motivo y su texto. */
     public record OpcionMotivo(String id, String texto) {
     }
 
@@ -107,7 +97,6 @@ public class PortalEventoService {
         return usuarios.porteros();
     }
 
-    /** 00:00 de ese día en Lima, expresado en UTC como se guarda en la BD (sección 9.5). */
     static LocalDateTime inicioDelDia(LocalDate diaLima) {
         return diaLima.atStartOfDay(TiempoConfig.ZONA_LIMA).withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime();
     }

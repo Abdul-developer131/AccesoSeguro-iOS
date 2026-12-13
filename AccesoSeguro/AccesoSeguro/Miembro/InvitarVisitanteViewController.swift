@@ -1,11 +1,6 @@
 import UIKit
 
-/// Formulario "Invitar visitante" (escena en Main.storyboard, sección 6.5).
-/// El pase queda pendiente hasta que administración lo apruebe en el portal.
-/// Las reglas (formato del documento, fecha, máximo 3 por día) las valida la API;
-/// aquí solo se exige que no falten datos y se muestra el mensaje de la API.
 final class InvitarVisitanteViewController: UIViewController, UITextFieldDelegate {
-
     @IBOutlet weak var scroll: UIScrollView!
     @IBOutlet weak var txtNombres: UITextField!
     @IBOutlet weak var txtApellidos: UITextField!
@@ -19,7 +14,6 @@ final class InvitarVisitanteViewController: UIViewController, UITextFieldDelegat
 
     private static let zonaLima = TimeZone(identifier: "America/Lima")!
 
-    /// Fecha de la visita como la espera la API: "aaaa-mm-dd" en hora de Lima.
     private static let formatoFecha: DateFormatter = {
         let formato = DateFormatter()
         formato.calendar = Calendar(identifier: .gregorian)
@@ -32,18 +26,14 @@ final class InvitarVisitanteViewController: UIViewController, UITextFieldDelegat
     override func viewDidLoad() {
         super.viewDidLoad()
         lblError.text = nil
-        // El rango depende del día de hoy, por eso se fija aquí y no en el storyboard:
-        // desde hoy hasta 30 días adelante, en hora de Lima (como la API).
         let hoy = Date()
         dpFecha.timeZone = Self.zonaLima
         dpFecha.minimumDate = hoy
         dpFecha.maximumDate = Calendar.current.date(byAdding: .day, value: 30, to: hoy)
         dpFecha.date = hoy
-        // El formulario sube con el teclado; en el storyboard esta restricción es provisional.
         scroll.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor).isActive = true
     }
 
-    /// "Siguiente" pasa al campo que sigue; en el último, cierra el teclado.
     func textFieldShouldReturn(_ campo: UITextField) -> Bool {
         switch campo {
         case txtNombres: txtApellidos.becomeFirstResponder()
@@ -64,7 +54,6 @@ final class InvitarVisitanteViewController: UIViewController, UITextFieldDelegat
             lblError.text = "Completa todos los campos."
             return
         }
-        // Segmentos en el orden del catálogo TIPO_DOCUMENTO: 1 DNI, 2 C.E., 3 pasaporte.
         let solicitud = SolicitudPase(nombres: nombres, apellidos: apellidos,
                                       tipoDocumentoId: segTipoDocumento.selectedSegmentIndex + 1,
                                       numeroDocumento: numero, motivo: motivo,
@@ -91,7 +80,6 @@ final class InvitarVisitanteViewController: UIViewController, UITextFieldDelegat
             })
             present(alerta, animated: true)
         } catch {
-            // Mensaje de la API: documento inválido, fecha fuera de rango, límite de 3...
             lblError.text = error.localizedDescription
         }
     }

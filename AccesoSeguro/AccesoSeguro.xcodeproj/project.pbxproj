@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		963F030630BB267500E6D5C6 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 963F030530BB267500E6D5C6 /* FirebaseAuth */; };
-		963F030830BB267500E6D5C6 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 963F030730BB267500E6D5C6 /* FirebaseFirestore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -42,7 +41,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				963F030630BB267500E6D5C6 /* FirebaseAuth in Frameworks */,
-				963F030830BB267500E6D5C6 /* FirebaseFirestore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -86,7 +84,6 @@
 			name = AccesoSeguro;
 			packageProductDependencies = (
 				963F030530BB267500E6D5C6 /* FirebaseAuth */,
-				963F030730BB267500E6D5C6 /* FirebaseFirestore */,
 			);
 			productName = AccesoSeguro;
 			productReference = 9613C0B130BA733900C0BC2A /* AccesoSeguro.app */;
@@ -370,11 +367,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 963F030430BB267500E6D5C6 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAuth;
-		};
-		963F030730BB267500E6D5C6 /* FirebaseFirestore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 963F030430BB267500E6D5C6 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseFirestore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

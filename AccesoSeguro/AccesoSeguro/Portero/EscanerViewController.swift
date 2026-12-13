@@ -1,20 +1,14 @@
 import UIKit
 import FirebaseAuth
 
-/// Pantalla principal del portero (escena "Control de ingreso" en Main.storyboard):
-/// elige la imagen del QR (Fotos en el simulador), la lee y la valida en el
-/// servidor (regla 6.3.2). El resultado se abre con el segue "aResultado".
 final class EscanerViewController: UIViewController, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-
     @IBOutlet weak var lblPortero: UILabel!
     @IBOutlet weak var lblEstado: UILabel!
     @IBOutlet weak var btnEscanear: UIButton!
     @IBOutlet weak var indicador: UIActivityIndicatorView!
 
-    /// Lo entrega el Login.
     var perfil: Perfil?
 
-    // Datos de la última validación, para pasarlos al resultado en prepare(for:sender:).
     private var ultimoToken: String?
     private var ultimaValidacion: Validacion?
 
@@ -26,9 +20,16 @@ final class EscanerViewController: UIViewController, UIImagePickerControllerDele
             lblPortero.text = "Portero: \(perfil.nombreCompleto)"
         }
         mostrarEstado(textoInicial, error: false)
+        // Íconos en lugar de texto para que el título de la barra no se corte.
+        usarIcono(navigationItem.leftBarButtonItem, "list.bullet.rectangle", "Mi turno")
+        usarIcono(navigationItem.rightBarButtonItem, "rectangle.portrait.and.arrow.right", "Cerrar sesión")
     }
 
-    // MARK: - Elegir imagen y validar
+    private func usarIcono(_ boton: UIBarButtonItem?, _ simbolo: String, _ nombre: String) {
+        boton?.title = nil
+        boton?.image = UIImage(systemName: simbolo)
+        boton?.accessibilityLabel = nombre
+    }
 
     @IBAction func elegirImagen(_ sender: UIButton) {
         let picker = UIImagePickerController()
@@ -49,13 +50,11 @@ final class EscanerViewController: UIViewController, UIImagePickerControllerDele
     }
 
     private func procesar(_ imagen: UIImage) async {
-        // 1. Se extrae el texto del QR en el celular, sin red.
         guard let texto = LectorQR.leer(de: imagen) else {
             mostrarEstado("No se encontró un código QR en la imagen. Intenta con otra.", error: true)
             return
         }
 
-        // 2. El servidor decide si es válido; si no, registra la denegación (regla 6.3.2).
         ocupado(true)
         defer { ocupado(false) }
         do {
@@ -78,8 +77,6 @@ final class EscanerViewController: UIViewController, UIImagePickerControllerDele
             turno.portero = perfil?.nombreCompleto ?? ""
         }
     }
-
-    // MARK: - Estado y errores
 
     private func ocupado(_ ocupado: Bool) {
         btnEscanear.isEnabled = !ocupado
@@ -105,7 +102,6 @@ final class EscanerViewController: UIViewController, UIImagePickerControllerDele
             })
             present(alerta, animated: true)
         } else {
-            // Sin conexión no se valida ningún acceso (regla 6.3.10).
             mostrarEstado(error.localizedDescription, error: true)
         }
     }
@@ -115,8 +111,6 @@ final class EscanerViewController: UIViewController, UIImagePickerControllerDele
     }
 
     private func salir() {
-        // Al cerrar sesión se borra lo guardado en el celular, que puede pasar a otro turno
-        // (sección 8.3). El turno no se pierde: está en el servidor y se vuelve a descargar.
         Persistencia.borrarTodo()
         try? Auth.auth().signOut()
         dismiss(animated: true)

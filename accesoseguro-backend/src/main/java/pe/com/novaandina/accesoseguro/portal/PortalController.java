@@ -37,11 +37,9 @@ import pe.com.novaandina.accesoseguro.service.PortalPanelService;
 import pe.com.novaandina.accesoseguro.service.PortalPaseService;
 import pe.com.novaandina.accesoseguro.service.PortalUsuarioService;
 
-/** Páginas del portal del administrador (Thymeleaf, sección 7.3). */
 @Controller
 @RequestMapping("/admin")
 public class PortalController {
-
     private final PortalPaseService pases;
     private final PortalEventoService eventos;
     private final PortalPanelService panel;
@@ -55,7 +53,6 @@ public class PortalController {
         this.usuarios = usuarios;
     }
 
-    /** Nombre del administrador para el encabezado de todas las páginas (nulo en el login). */
     @ModelAttribute("admin")
     AdminSesion admin(@AuthenticationPrincipal AdminSesion admin) {
         return admin;
@@ -63,7 +60,6 @@ public class PortalController {
 
     @GetMapping("/login")
     String login(HttpServletRequest request, Model model) {
-        // Spring Security deja en la sesión el motivo del último intento fallido.
         HttpSession sesion = request.getSession(false);
         if (sesion != null && sesion.getAttribute(WebAttributes.AUTHENTICATION_EXCEPTION) instanceof AuthenticationException e) {
             model.addAttribute("error", e.getMessage());
@@ -72,7 +68,6 @@ public class PortalController {
         return "admin/login";
     }
 
-    /** Panel con las estadísticas del día y de los últimos 7 días. */
     @GetMapping({ "", "/" })
     String inicio(Model model) {
         model.addAttribute("panel", panel.panel());
@@ -97,7 +92,6 @@ public class PortalController {
         return "admin/ficha";
     }
 
-    /** La misma miniatura que ve el portero; 404 si el archivo no existe (la página muestra un aviso). */
     @GetMapping("/usuarios/{id}/foto.jpg")
     ResponseEntity<byte[]> fotoUsuario(@PathVariable Integer id) {
         try {
@@ -136,10 +130,6 @@ public class PortalController {
         return "redirect:/admin/usuarios/" + id;
     }
 
-    /**
-     * Bitácora de ingresos y denegados con filtros (GET: la URL con los filtros se puede
-     * guardar o compartir) y las alertas de seguridad de los últimos días.
-     */
     @GetMapping("/eventos")
     String eventos(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
@@ -203,7 +193,6 @@ public class PortalController {
             flash.addFlashAttribute("mensaje", "Pase creado. Descarga el QR y envíalo a la empresa.");
             return "redirect:/admin/pases/" + id;
         } catch (SolicitudInvalidaException e) {
-            // Documento con formato inválido o fecha fuera de rango: se vuelve al formulario con los datos.
             model.addAttribute("error", e.getMessage());
             return "admin/nuevo";
         }
@@ -222,7 +211,6 @@ public class PortalController {
         return pases.qrPng(id);
     }
 
-    /** Pase inexistente, ya revisado, fecha pasada o motivo vacío: vuelve a la lista con el mensaje. */
     @ExceptionHandler({ ConflictoException.class, SolicitudInvalidaException.class })
     String errorDePase(RuntimeException ex, HttpServletRequest request) {
         RequestContextUtils.getOutputFlashMap(request).put("error", ex.getMessage());

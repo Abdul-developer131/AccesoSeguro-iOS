@@ -1,10 +1,6 @@
 import UIKit
 
-/// "Mi perfil" (sección 8.1): los datos del perfil guardado en Core Data (abre al instante
-/// y también sin conexión) y la foto que ve el portero al validar el QR.
-/// La foto se pide a la API y vive solo en memoria: no se guarda en Core Data (sección 8.2).
 final class MiPerfilViewController: UIViewController {
-
     @IBOutlet weak var imgFoto: UIImageView!
     @IBOutlet weak var lblNombre: UILabel!
     @IBOutlet weak var lblRol: UILabel!
@@ -21,7 +17,6 @@ final class MiPerfilViewController: UIViewController {
         Task { await cargarFoto() }
     }
 
-    /// Vuelve a abrir la guía inicial (también sirve para mostrarla en la exposición).
     @IBAction func verGuia(_ sender: Any) {
         GuiaViewController.presentar(desde: self)
     }
@@ -42,6 +37,7 @@ final class MiPerfilViewController: UIViewController {
     private func cargarFoto() async {
         mostrarSinFoto(mensaje: "Cargando foto...", esError: false)
         do {
+            // La foto se pide a la API y no se guarda en Core Data.
             let datos = try await APIClient.shared.miFoto()
             guard let foto = UIImage(data: datos) else {
                 mostrarSinFoto(mensaje: "No se pudo mostrar tu foto.", esError: true)

@@ -13,17 +13,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-/**
- * Pase de visitante (sección 6.5): autoriza el ingreso de una persona sin cuenta
- * el día de la visita. Es nominal: el portero compara nombre y documento con el DNI.
- *
- * <p>Lo solicita un miembro (invitado, nace PENDIENTE) o lo crea el administrador
- * (externo, nace APROBADO). Tiempos en UTC; {@code fechaVisita} es un día de Lima.
- */
 @Entity
 @Table(name = "pase_visitante")
 public class PaseVisitante {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -72,10 +64,8 @@ public class PaseVisitante {
     private String motivoRechazo;
 
     protected PaseVisitante() {
-        // requerido por JPA
     }
 
-    /** Un miembro invita a un visitante: el pase queda PENDIENTE hasta que lo revise el administrador. */
     public static PaseVisitante solicitar(Usuario invitante, String nombres, String apellidos,
             TipoDocumento tipoDocumento, String numeroDocumento, String motivo, LocalDate fechaVisita,
             EstadoPase pendiente, LocalDateTime ahoraUtc) {
@@ -92,10 +82,6 @@ public class PaseVisitante {
         return p;
     }
 
-    /**
-     * El administrador registra a un visitante externo de una empresa: el pase nace
-     * APROBADO y revisado por él mismo (sección 6.5). El QR lo crea el servicio.
-     */
     public static PaseVisitante crearExterno(Usuario administrador, String nombres, String apellidos,
             TipoDocumento tipoDocumento, String numeroDocumento, String empresa, String motivo,
             LocalDate fechaVisita, EstadoPase aprobado, LocalDateTime ahoraUtc) {
@@ -115,12 +101,10 @@ public class PaseVisitante {
         return p;
     }
 
-    /** PENDIENTE -> APROBADO, por el administrador. El QR lo crea el servicio. */
     public void aprobar(Usuario administrador, EstadoPase aprobado, LocalDateTime ahoraUtc) {
         revisar(administrador, aprobado, ahoraUtc);
     }
 
-    /** PENDIENTE -> RECHAZADO, con motivo obligatorio (CHECK chk_pase_motivo_rechazo). */
     public void rechazar(Usuario administrador, EstadoPase rechazado, String motivo, LocalDateTime ahoraUtc) {
         revisar(administrador, rechazado, ahoraUtc);
         this.motivoRechazo = motivo;
@@ -143,12 +127,10 @@ public class PaseVisitante {
         return estado.getId() == EstadoPase.APROBADO;
     }
 
-    /** Lo registró el administrador para una empresa (visitante externo). */
     public boolean esExterno() {
         return empresa != null;
     }
 
-    /** PENDIENTE -> ANULADO, por el invitante (regla 6.5.5). */
     public void anular(EstadoPase anulado) {
         if (!estaPendiente()) {
             throw new IllegalStateException("Solo un pase PENDIENTE se puede anular");
@@ -156,7 +138,6 @@ public class PaseVisitante {
         this.estado = anulado;
     }
 
-    /** Compara por id: no carga el proxy del usuario. */
     public boolean fueRegistradoPor(Usuario usuario) {
         return registradoPor.getId().equals(usuario.getId());
     }

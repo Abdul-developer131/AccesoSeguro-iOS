@@ -12,14 +12,8 @@ import pe.com.novaandina.accesoseguro.exception.AccesoDenegadoException;
 import pe.com.novaandina.accesoseguro.exception.MotivoRechazo;
 import pe.com.novaandina.accesoseguro.repository.UsuarioRepository;
 
-/**
- * Decide si un usuario autenticado puede usar la API (reglas 6.1.2 y 6.1.5).
- * Firebase dice quién es; MySQL decide si está autorizado.
- * Lo reutilizan todos los servicios que atienden al usuario del token.
- */
 @Service
 public class CuentaService {
-
     private final UsuarioRepository usuarios;
     private final Clock reloj;
 
@@ -28,10 +22,7 @@ public class CuentaService {
         this.reloj = reloj;
     }
 
-    /**
-     * Devuelve la cuenta si existe, está activa y vigente; si no, lanza
-     * {@link AccesoDenegadoException} con el motivo.
-     */
+    // Firebase dice quién es; MySQL decide si puede usar el sistema (regla 6.1.2).
     @Transactional(readOnly = true)
     public Usuario cuentaHabilitada(String firebaseUid) {
         Usuario usuario = usuarios.findByFirebaseUid(firebaseUid)

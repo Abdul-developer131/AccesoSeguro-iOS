@@ -125,12 +125,20 @@ En `accesoseguro-backend/http/` están las pruebas (`perfil.http`, `qr.http`, `a
    </dict>
    ```
 4. Ejecuta en un simulador (⌘R). Para la demo se usan dos simuladores: uno con la cuenta del miembro y otro con la del portero.
+5. La primera vez que una cuenta de miembro entra aparece la guía inicial y luego el pedido de permiso de notificaciones (aviso de vencimiento). La guía se puede volver a ver en **Mi perfil → ?**.
 
 ---
 
 ## 5. Portal del administrador
 
-Va dentro del backend: con el backend corriendo, abre **http://localhost:8080/admin** en el navegador de la Mac e inicia sesión con la cuenta del administrador. Ahí se aprueban o rechazan las invitaciones de visitantes y se crean pases para visitantes externos (con su QR en PNG para descargar).
+Va dentro del backend: con el backend corriendo, abre **http://localhost:8080/admin** en el navegador de la Mac e inicia sesión con la cuenta del administrador.
+
+| Página | Qué hace |
+|---|---|
+| **Panel** (`/admin`) | Ingresos, denegados y suplantaciones de hoy; barras de los últimos 7 días; tiempo promedio de verificación; invitaciones pendientes |
+| **Bitácora** (`/admin/eventos`) | Ingresos y denegados con filtros (fechas, resultado, portero, nombre o documento) y alertas de seguridad de los últimos 7 días |
+| **Usuarios** (`/admin/usuarios`) | Buscar cuentas; en la ficha, activar o desactivar (revocación inmediata) y cambiar la vigencia |
+| **Invitaciones y pases** (`/admin/pases`) | Aprobar o rechazar invitaciones de visitantes y crear pases para visitantes externos (QR en PNG para descargar) |
 
 ---
 
@@ -145,7 +153,8 @@ Están en Firebase Authentication (proyecto `accesoseguro-daac5`) y en `02_datos
 | `miembro@accesoseguro.com` | Estudiante (Ana) | Vigente: genera QR |
 | `luis.paredes@novaandina.test` | Estudiante | Vigencia vencida |
 | `maria.campos@novaandina.test` | Estudiante | Cuenta inactiva |
-| `diego.ramos@novaandina.test` | Estudiante | Vence en 5 días |
+| `diego.ramos@novaandina.test` | Estudiante | Vence en 5 días (aviso de vencimiento) |
+| `armando.paredes.235711@gmail.com` | Estudiante | Correo real: muestra que llega el correo de "¿Olvidaste tu contraseña?" |
 
 ---
 

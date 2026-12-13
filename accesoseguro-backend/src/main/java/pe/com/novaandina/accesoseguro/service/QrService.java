@@ -18,7 +18,6 @@ import pe.com.novaandina.accesoseguro.repository.EstadoQrRepository;
 
 @Service
 public class QrService {
-
     private final CuentaService cuentas;
     private final CodigoQrRepository codigos;
     private final EstadoQrRepository estados;
@@ -37,11 +36,6 @@ public class QrService {
         this.vigenciaSegundos = vigenciaSegundos;
     }
 
-    /**
-     * Emite un QR para el usuario del token (regla 6.2).
-     * Solo para miembros activos y vigentes. Los QR anteriores no se anulan:
-     * vencen solos (decisión A, 02/12/2026).
-     */
     @Transactional
     public QrRespuesta emitir(String firebaseUid) {
         Usuario usuario = cuentas.cuentaHabilitada(firebaseUid);
@@ -49,7 +43,6 @@ public class QrService {
             throw new AccesoDenegadoException(MotivoRechazo.ROL_NO_PERMITIDO);
         }
 
-        // getReferenceById no consulta la tabla: el id 1 (EMITIDO) es fijo.
         EstadoQr emitido = estados.getReferenceById(EstadoQr.EMITIDO);
         CodigoQr qr = CodigoQr.emitir(usuario, emitido, LocalDateTime.now(reloj), vigenciaSegundos);
         codigos.save(qr);

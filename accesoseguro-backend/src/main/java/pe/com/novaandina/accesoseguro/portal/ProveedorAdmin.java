@@ -15,16 +15,7 @@ import pe.com.novaandina.accesoseguro.config.TiempoConfig;
 import pe.com.novaandina.accesoseguro.entity.Usuario;
 import pe.com.novaandina.accesoseguro.repository.UsuarioRepository;
 
-/**
- * Inicio de sesión del portal (sección 7.3): Firebase dice quién es (correo y
- * contraseña) y MySQL decide si puede entrar (rol ADMINISTRADOR, activo y vigente),
- * igual que en la API (reglas 6.1.1 y 6.1.2).
- *
- * <p>No se declara como bean: se registra solo en la cadena de seguridad del portal,
- * para no mezclarse con la autenticación por token de la API.
- */
 public class ProveedorAdmin implements AuthenticationProvider {
-
     private static final String NO_ES_ADMIN = "Esta cuenta no es de administración. El portal es solo para administradores.";
 
     private final FirebaseLogin firebase;

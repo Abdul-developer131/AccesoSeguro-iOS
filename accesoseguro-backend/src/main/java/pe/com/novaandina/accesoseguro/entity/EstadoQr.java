@@ -8,11 +8,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** Catálogo ESTADO_QR (sección 9.1). Ids fijos: 1 EMITIDO, 2 VALIDADO, 3 CONSUMIDO. VENCIDO se deduce de vence_en. */
 @Entity
 @Table(name = "estado_qr")
 public class EstadoQr {
-
     public static final short EMITIDO = 1;
     public static final short VALIDADO = 2;
     public static final short CONSUMIDO = 3;
@@ -25,7 +23,6 @@ public class EstadoQr {
     private String nombre;
 
     protected EstadoQr() {
-        // requerido por JPA
     }
 
     public Short getId() {

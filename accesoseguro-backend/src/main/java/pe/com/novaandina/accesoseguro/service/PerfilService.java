@@ -18,8 +18,6 @@ import pe.com.novaandina.accesoseguro.repository.EventoAccesoRepository;
 
 @Service
 public class PerfilService {
-
-    /** Cuántos eventos devuelve "Mis accesos". */
     private static final int MAXIMO_ACCESOS = 50;
 
     private final CuentaService cuentas;
@@ -34,22 +32,14 @@ public class PerfilService {
         this.reloj = reloj;
     }
 
-    /**
-     * Perfil del usuario del token. En la primera llamada registra
-     * {@code primer_ingreso_en} (regla 6.1.3).
-     */
     @Transactional
     public PerfilRespuesta obtenerPerfil(String firebaseUid) {
         Usuario usuario = cuentas.cuentaHabilitada(firebaseUid);
-        // Hibernate detecta el cambio y hace el UPDATE al confirmar la transacción.
+        // Primer inicio de sesión de la cuenta (regla 6.1.3).
         usuario.registrarPrimerIngreso(LocalDateTime.now(reloj));
         return PerfilRespuesta.desde(usuario);
     }
 
-    /**
-     * "Mis accesos" (sección 8.1): ingresos y también los intentos denegados con la
-     * cuenta, por ejemplo una suplantación. Solo para miembros (tienen carnet QR).
-     */
     @Transactional(readOnly = true)
     public List<AccesoPropioRespuesta> misAccesos(String firebaseUid) {
         Usuario usuario = cuentas.cuentaHabilitada(firebaseUid);
@@ -60,10 +50,6 @@ public class PerfilService {
                 .map(AccesoPropioRespuesta::desde).toList();
     }
 
-    /**
-     * "Mi perfil" (sección 8.1): miniatura de la foto propia, la misma que ve el portero
-     * al validar. Solo para miembros.
-     */
     @Transactional(readOnly = true)
     public byte[] miFoto(String firebaseUid) {
         Usuario usuario = cuentas.cuentaHabilitada(firebaseUid);

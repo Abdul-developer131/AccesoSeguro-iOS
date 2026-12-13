@@ -1,18 +1,9 @@
 import UIKit
 
-/// "Mi turno" del portero (escena en Main.storyboard, sección 8.1): las lecturas que
-/// registró hoy, con un resumen y la exportación a PDF.
-///
-/// El servidor es la fuente de verdad (GET /api/accesos/turno). La tabla y el PDF leen de
-/// Core Data (RegistroTurno), que se reemplaza con cada respuesta: así el turno se ve y se
-/// exporta sin conexión. Al cerrar sesión la caché se borra, pero al volver a entrar se descarga.
 final class MiTurnoViewController: UITableViewController {
-
-    /// Lo entrega el escáner, para el encabezado del PDF.
     var portero = ""
 
     private var registros: [RegistroTurno] = []
-    /// Mensaje del último intento fallido de actualizar desde la API, o nil.
     private var sinConexion: String?
 
     private let hora: DateFormatter = {
@@ -24,14 +15,14 @@ final class MiTurnoViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        // Deslizar hacia abajo vuelve a consultar el turno.
         refreshControl = UIRefreshControl()
         refreshControl?.addTarget(self, action: #selector(recargar), for: .valueChanged)
+        // Ícono en código: el storyboard avisaría que richtext.page no existe antes de iOS 18.
+        navigationItem.rightBarButtonItem?.image = UIImage(systemName: "richtext.page")
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        // Primero lo guardado (aparece al instante), luego lo actualizado.
         mostrarGuardados()
         Task { await actualizar() }
     }
@@ -47,7 +38,6 @@ final class MiTurnoViewController: UITableViewController {
             Persistencia.guardar(turno: lecturas)
             sinConexion = nil
         } catch {
-            // Sin conexión: se queda lo guardado.
             sinConexion = error.localizedDescription
         }
         mostrarGuardados()
@@ -68,8 +58,6 @@ final class MiTurnoViewController: UITableViewController {
             tableView.backgroundView = nil
         }
     }
-
-    // MARK: - Tabla
 
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         registros.isEmpty ? nil : ReporteTurno.resumenCorto(registros)
@@ -92,8 +80,6 @@ final class MiTurnoViewController: UITableViewController {
         return celda
     }
 
-    // MARK: - PDF
-
     @IBAction func exportarPDF(_ sender: UIBarButtonItem) {
         guard !registros.isEmpty else {
             let alerta = UIAlertController(title: "Sin lecturas", message: "Todavía no hay nada que exportar.",
@@ -104,7 +90,6 @@ final class MiTurnoViewController: UITableViewController {
         }
         do {
             let archivo = try ReporteTurno.generar(portero: portero, registros: registros)
-            // El menú de iOS permite guardarlo en Archivos, enviarlo o imprimirlo.
             let menu = UIActivityViewController(activityItems: [archivo], applicationActivities: nil)
             menu.popoverPresentationController?.barButtonItem = sender
             present(menu, animated: true)

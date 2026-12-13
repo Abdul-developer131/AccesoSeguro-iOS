@@ -32,11 +32,8 @@ import pe.com.novaandina.accesoseguro.repository.PaseVisitanteRepository;
 import pe.com.novaandina.accesoseguro.repository.TipoDocumentoRepository;
 import pe.com.novaandina.accesoseguro.repository.UsuarioRepository;
 
-/** Pases de visitante que solicita un miembro (sección 6.5). La revisión la hace el portal. */
 @Service
 public class PaseService {
-
-    /** Máximo de pases pendientes o aprobados por invitante y día de visita (regla 6.5.4). */
     static final int MAXIMO_POR_DIA = 3;
 
     private final CuentaService cuentas;
@@ -59,7 +56,6 @@ public class PaseService {
         this.reloj = reloj;
     }
 
-    /** Un miembro invita a un visitante; el pase queda PENDIENTE. */
     @Transactional
     public PaseRespuesta solicitar(String uid, PaseSolicitud s) {
         Usuario invitante = miembroHabilitado(uid);
@@ -70,8 +66,6 @@ public class PaseService {
         LocalDate fecha = s.fechaVisita();
         ReglasPase.validarFecha(fecha, LocalDate.now(reloj.withZone(TiempoConfig.ZONA_LIMA)));
 
-        // Bloquear al invitante: si envía dos solicitudes a la vez, la segunda espera
-        // aquí y cuenta también el pase de la primera.
         usuarios.bloquear(invitante.getId());
         if (pases.vigentesDelDia(invitante, fecha) >= MAXIMO_POR_DIA) {
             throw new ConflictoException(Conflicto.LIMITE_PASES);
@@ -85,7 +79,6 @@ public class PaseService {
         return PaseRespuesta.desde(pase, null);
     }
 
-    /** "Mis invitaciones": los pases del miembro, con el QR de los aprobados. */
     @Transactional(readOnly = true)
     public List<PaseRespuesta> listar(String uid) {
         Usuario invitante = miembroHabilitado(uid);
@@ -96,11 +89,9 @@ public class PaseService {
         return lista.stream().map(p -> PaseRespuesta.desde(p, qrPorPase.get(p.getId()))).toList();
     }
 
-    /** El invitante anula un pase mientras está pendiente (regla 6.5.5). */
     @Transactional
     public PaseRespuesta anular(String uid, Integer id) {
         Usuario invitante = miembroHabilitado(uid);
-        // Un pase ajeno responde igual que uno inexistente: no revela que existe.
         PaseVisitante pase = pases.buscarParaActualizar(id)
                 .filter(p -> p.fueRegistradoPor(invitante))
                 .orElseThrow(() -> new ConflictoException(Conflicto.PASE_NO_ENCONTRADO));

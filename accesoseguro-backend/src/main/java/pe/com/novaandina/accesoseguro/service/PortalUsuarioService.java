@@ -23,13 +23,8 @@ import pe.com.novaandina.accesoseguro.repository.EstadoUsuarioRepository;
 import pe.com.novaandina.accesoseguro.repository.EventoAccesoRepository;
 import pe.com.novaandina.accesoseguro.repository.UsuarioRepository;
 
-/**
- * Usuarios del portal (sección 7.3): buscar, ver la ficha, activar o desactivar y cambiar
- * la vigencia. El alta de usuarios queda como trabajo futuro (sección 5).
- */
 @Service
 public class PortalUsuarioService {
-
     public static final int POR_PAGINA = 50;
     private static final int EVENTOS_EN_FICHA = 10;
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -50,7 +45,6 @@ public class PortalUsuarioService {
         this.reloj = reloj;
     }
 
-    /** Fila de la lista y datos de la ficha. */
     public record UsuarioFila(Integer id, String nombre, String correo, String codigo, String documento, String rol,
             boolean activo, LocalDate vigencia, String vigenciaTexto, boolean vigente, String primerIngreso,
             boolean administrador) {
@@ -69,18 +63,14 @@ public class PortalUsuarioService {
         return fila(usuario(id), hoyEnLima());
     }
 
-    /** Últimos eventos hechos con los QR de la cuenta (solo miembros tienen QR). */
     @Transactional(readOnly = true)
     public List<EventoFila> ultimosEventos(Integer id) {
         return eventos.deUsuario(usuario(id), Limit.of(EVENTOS_EN_FICHA)).stream().map(EventoFila::desde).toList();
     }
 
-    /**
-     * Activa o desactiva la cuenta. Es la revocación inmediata: la siguiente llamada de esa
-     * cuenta a la API recibe 403 CUENTA_INACTIVA. El administrador no puede desactivarse a sí mismo.
-     */
     @Transactional
     public UsuarioFila cambiarEstado(Integer adminId, Integer id, boolean activo) {
+        // El administrador no puede desactivarse a sí mismo.
         if (!activo && id.equals(adminId)) {
             throw new IllegalArgumentException("No puedes desactivar tu propia cuenta: te quedarías fuera del portal.");
         }
@@ -89,7 +79,6 @@ public class PortalUsuarioService {
         return fila(u, hoyEnLima());
     }
 
-    /** Nueva fecha fin de vigencia (inclusiva). Una fecha pasada deja la cuenta vencida desde ya. */
     @Transactional
     public UsuarioFila cambiarVigencia(Integer id, LocalDate fecha) {
         if (fecha == null) {

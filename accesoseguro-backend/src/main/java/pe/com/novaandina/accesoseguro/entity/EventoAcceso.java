@@ -12,15 +12,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-/**
- * Ingreso o acceso denegado (sección 9.2). Solo se inserta, nunca se modifica.
- * Sin motivo = ingreso. Tiempos en UTC (sección 9.5).
- */
 @Entity
 @Table(name = "evento_acceso")
 public class EventoAcceso {
-
-    /** Tamaño de la columna token_leido. */
     private static final int MAX_TOKEN_LEIDO = 255;
 
     @Id
@@ -52,10 +46,8 @@ public class EventoAcceso {
     private LocalDateTime registradoEn;
 
     protected EventoAcceso() {
-        // requerido por JPA
     }
 
-    /** Denegación automática al validar con un token que no existe (QR_INVALIDO). */
     public static EventoAcceso tokenDesconocido(String tokenLeido, Usuario portero, MotivoDenegacion qrInvalido,
             LocalDateTime ahoraUtc) {
         EventoAcceso e = new EventoAcceso();
@@ -67,7 +59,6 @@ public class EventoAcceso {
         return e;
     }
 
-    /** Denegación automática al validar un QR existente (vencido, usado, cuenta inactiva o no vigente). */
     public static EventoAcceso denegacionAutomatica(CodigoQr qr, Usuario portero, MotivoDenegacion motivo,
             LocalDateTime ahoraUtc) {
         EventoAcceso e = new EventoAcceso();
@@ -79,7 +70,6 @@ public class EventoAcceso {
         return e;
     }
 
-    /** Ingreso confirmado por el portero que validó (sin motivo). */
     public static EventoAcceso ingreso(CodigoQr qr, Usuario portero, LocalDateTime ahoraUtc) {
         EventoAcceso e = new EventoAcceso();
         e.codigoQr = qr;
@@ -89,7 +79,6 @@ public class EventoAcceso {
         return e;
     }
 
-    /** Rechazo por suplantación, con observación opcional (regla 6.3.3). */
     public static EventoAcceso suplantacion(CodigoQr qr, Usuario portero, MotivoDenegacion suplantacion,
             String observacion, LocalDateTime ahoraUtc) {
         EventoAcceso e = new EventoAcceso();

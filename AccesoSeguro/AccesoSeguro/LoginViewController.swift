@@ -2,14 +2,12 @@ import UIKit
 import FirebaseAuth
 
 class LoginViewController: UIViewController {
-
     @IBOutlet weak var txtCorreo: UITextField!
 
     @IBOutlet weak var txtContraseña: UITextField!
 
     @IBOutlet weak var lblMensaje: UILabel!
 
-    /// La sesión guardada se revisa una sola vez, al abrir la app.
     private var sesionRevisada = false
 
     override func viewDidLoad() {
@@ -26,16 +24,12 @@ class LoginViewController: UIViewController {
         restaurarSesion()
     }
 
-    /// Sesión persistente (regla 6.1.4): Firebase guarda la sesión en el Keychain, así que
-    /// al volver a abrir la app no se piden de nuevo el correo y la contraseña.
     private func restaurarSesion() {
+        // Sesión persistente: Firebase guarda la sesión en el Keychain.
         guard Auth.auth().currentUser != nil else { return }
         if let guardado = Persistencia.perfilGuardado(), guardado.esMiembro {
-            // Miembro: el carnet abre al instante con el perfil guardado en Core Data
-            // y lo actualiza desde la API; el QR sigue pidiendo Face ID.
             abrirCarnet(con: nil)
         } else {
-            // Portero (no guarda perfil): la API dice qué pantalla corresponde.
             Task { await entrarConSesionActual(restaurando: true) }
         }
     }
@@ -62,7 +56,7 @@ class LoginViewController: UIViewController {
         }
 
         lblMensaje.isHidden = true
-        sender.isEnabled = false  // evita dos inicios de sesión a la vez
+        sender.isEnabled = false
 
         Task {
             await iniciarSesion(correo: correo, contraseña: contraseña)
@@ -70,10 +64,6 @@ class LoginViewController: UIViewController {
         }
     }
 
-    // MARK: - Recuperar contraseña
-
-    /// "¿Olvidaste tu contraseña?": Firebase envía un enlace para que el usuario defina una
-    /// contraseña nueva. Nadie del instituto la conoce (regla 6.1.3). No usa la API.
     @IBAction func olvideContrasena(_ sender: UIButton) {
         view.endEditing(true)
         let alerta = UIAlertController(title: "Recuperar contraseña",
@@ -87,8 +77,6 @@ class LoginViewController: UIViewController {
             campo.autocapitalizationType = .none
             campo.autocorrectionType = .no
         }
-        // Se guarda el campo y no la alerta: cuando iOS ejecuta la acción, la alerta ya se
-        // cerró y una referencia débil a ella puede llegar vacía (el correo quedaría en "").
         let campoCorreo = alerta.textFields?.first
         alerta.addAction(UIAlertAction(title: "Cancelar", style: .cancel))
         alerta.addAction(UIAlertAction(title: "Enviar", style: .default) { [weak self] _ in
@@ -104,7 +92,7 @@ class LoginViewController: UIViewController {
             return
         }
         lblMensaje.isHidden = true
-        Auth.auth().languageCode = "es"   // el correo de Firebase llega en español
+        Auth.auth().languageCode = "es"
         do {
             try await Auth.auth().sendPasswordReset(withEmail: correo)
         } catch {
@@ -118,9 +106,8 @@ class LoginViewController: UIViewController {
             case .tooManyRequests:
                 mostrarError("Hiciste muchos intentos. Espera unos minutos e intenta de nuevo.")
                 return
+            // Misma respuesta exista o no la cuenta: no revela qué correos están registrados.
             default:
-                // Otros errores (p. ej. cuenta inexistente) reciben la misma respuesta:
-                // así la pantalla no revela qué correos están registrados.
                 break
             }
         }
@@ -132,10 +119,7 @@ class LoginViewController: UIViewController {
         present(aviso, animated: true)
     }
 
-    // MARK: - Inicio de sesión
-
     private func iniciarSesion(correo: String, contraseña: String) async {
-        // 1. Firebase comprueba el correo y la contraseña: dice QUIÉN es (autenticación).
         do {
             _ = try await Auth.auth().signIn(withEmail: correo, password: contraseña)
         } catch {
@@ -143,11 +127,9 @@ class LoginViewController: UIViewController {
             return
         }
 
-        // 2. La API decide si PUEDE usar la app y con qué rol (autorización, regla 6.1.2).
         await entrarConSesionActual(restaurando: false)
     }
 
-    /// Abre la pantalla del rol del usuario con sesión en Firebase, según GET /api/me.
     private func entrarConSesionActual(restaurando: Bool) async {
         do {
             let perfil = try await APIClient.shared.perfil()
@@ -162,24 +144,18 @@ class LoginViewController: UIViewController {
                 mostrarError("Esta cuenta se usa en el portal web, no en la app.")
             }
         } catch {
-            // Al restaurar sin conexión, la sesión se conserva para el próximo intento.
             if restaurando, let apiError = error as? APIError, !apiError.cierraSesion {
                 mostrarError(error.localizedDescription)
                 return
             }
-            // Sin un perfil válido (no registrada, inactiva, vencida o sin servidor)
-            // la sesión de Firebase no se queda abierta (regla 6.1.5).
             cerrarSesion()
             mostrarError(error.localizedDescription)
         }
     }
 
-    /// - Parameter perfil: el recién consultado a la API; nil al restaurar la sesión
-    ///   (el carnet usa el guardado en Core Data y lo actualiza).
     private func abrirCarnet(con perfil: Perfil?) {
         let storyboard = UIStoryboard(name: "Main", bundle: nil)
         let carnetNavVC = storyboard.instantiateViewController(withIdentifier: "CarnetNavVC")
-        // Se entrega el perfil al carnet para no pedir /api/me dos veces.
         if let nav = carnetNavVC as? UINavigationController,
            let carnet = nav.viewControllers.first as? CarnetViewController {
             carnet.perfil = perfil
@@ -191,7 +167,6 @@ class LoginViewController: UIViewController {
     private func abrirEscaner(con perfil: Perfil) {
         let storyboard = UIStoryboard(name: "Main", bundle: nil)
         let porteroNavVC = storyboard.instantiateViewController(withIdentifier: "PorteroNavVC")
-        // Se entrega el perfil al escáner para mostrar el nombre del portero.
         if let nav = porteroNavVC as? UINavigationController,
            let escaner = nav.viewControllers.first as? EscanerViewController {
             escaner.perfil = perfil
@@ -204,9 +179,7 @@ class LoginViewController: UIViewController {
         try? Auth.auth().signOut()
     }
 
-    // método propio de UIViewController
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        // oculta el teclado al pulsar un espacio vacío de la pantalla
         view.endEditing(true)
     }
 }

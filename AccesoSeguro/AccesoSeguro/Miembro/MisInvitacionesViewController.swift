@@ -1,21 +1,15 @@
 import UIKit
 import FirebaseAuth
 
-/// "Mis invitaciones" (escena en Main.storyboard, sección 6.5): los pases de
-/// visitante del miembro con su estado. El botón + abre el formulario; un pase
-/// aprobado abre su QR para compartirlo; un pase pendiente se anula deslizándolo.
 final class MisInvitacionesViewController: UITableViewController {
-
     private var pases: [Pase] = []
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        // Deslizar hacia abajo vuelve a consultar (p. ej. después de que administración aprueba).
         refreshControl = UIRefreshControl()
         refreshControl?.addTarget(self, action: #selector(actualizar), for: .valueChanged)
     }
 
-    // Se recarga al aparecer: también al volver del formulario con un pase nuevo.
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         Task { await cargar() }
@@ -49,8 +43,6 @@ final class MisInvitacionesViewController: UITableViewController {
         tableView.backgroundView = etiqueta
     }
 
-    // MARK: - Tabla
-
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         pases.count
     }
@@ -62,7 +54,6 @@ final class MisInvitacionesViewController: UITableViewController {
         celda.textLabel?.text = pase.nombreCompleto
         celda.detailTextLabel?.text = "\(pase.fechaVisitaParaMostrar) · \(estado)"
         celda.detailTextLabel?.textColor = color
-        // Solo un pase aprobado tiene pantalla de detalle (su QR).
         celda.accessoryType = pase.qr != nil ? .disclosureIndicator : .none
         return celda
     }
@@ -83,7 +74,6 @@ final class MisInvitacionesViewController: UITableViewController {
         }
     }
 
-    /// Solo un pase pendiente se puede anular (regla 6.5.5).
     override func tableView(_ tableView: UITableView,
                             trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
         let pase = pases[indexPath.row]
@@ -121,8 +111,6 @@ final class MisInvitacionesViewController: UITableViewController {
         }
     }
 
-    // MARK: - Apoyo
-
     private func textoEstado(_ pase: Pase) -> (String, UIColor) {
         switch pase.estado {
         case "PENDIENTE": return ("Pendiente", .systemOrange)
@@ -144,7 +132,6 @@ final class MisInvitacionesViewController: UITableViewController {
         let cierra = (error as? APIError)?.cierraSesion == true
         avisar(titulo: "No se pudieron cargar las invitaciones", mensaje: error.localizedDescription) { [weak self] in
             guard cierra else { return }
-            // Cuenta desactivada o vencida durante la sesión (regla 6.1.5).
             Persistencia.borrarTodo()
             try? Auth.auth().signOut()
             self?.navigationController?.dismiss(animated: true)

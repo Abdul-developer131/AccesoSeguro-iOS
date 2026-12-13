@@ -13,14 +13,8 @@ import org.springframework.web.client.RestClientResponseException;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-/**
- * Valida correo y contraseña con la API REST de Firebase Authentication
- * (accounts:signInWithPassword), igual que hace el SDK en la app (sección 7.3).
- * La contraseña no se guarda en ningún lado: solo pasa a Firebase.
- */
 @Component
 public class FirebaseLogin {
-
     private final RestClient cliente = RestClient.create("https://identitytoolkit.googleapis.com");
     private final String apiKey;
 
@@ -28,7 +22,7 @@ public class FirebaseLogin {
         this.apiKey = apiKey;
     }
 
-    /** Devuelve el UID de Firebase de la cuenta, o lanza una excepción de autenticación con el motivo. */
+    // Valida correo y contraseña con la API REST de Firebase y devuelve el UID.
     public String uid(String correo, String clave) {
         try {
             Respuesta respuesta = cliente.post()
@@ -42,7 +36,6 @@ public class FirebaseLogin {
             }
             return respuesta.localId();
         } catch (RestClientResponseException e) {
-            // 400: correo o contraseña incorrectos, cuenta deshabilitada o demasiados intentos.
             throw new BadCredentialsException("Correo o contraseña incorrectos.");
         } catch (ResourceAccessException e) {
             throw new AuthenticationServiceException("No se pudo conectar con Firebase. Revisa la conexión a internet.");

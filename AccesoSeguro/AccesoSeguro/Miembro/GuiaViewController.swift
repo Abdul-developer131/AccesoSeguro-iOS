@@ -1,11 +1,6 @@
 import UIKit
 
-/// Guía inicial del miembro (sección 8.5, tema 12 del sílabo): 3 páginas que se pasan
-/// deslizando, con UIPageViewController. Se muestra una vez por cuenta; Mi perfil
-/// permite verla de nuevo.
 final class GuiaViewController: UIPageViewController, UIPageViewControllerDataSource {
-
-    /// Se llama después de cerrar la guía (Saltar o Empezar).
     var alCerrar: (() -> Void)?
 
     private let contenido: [(icono: String, titulo: String, texto: String)] = [
@@ -30,7 +25,6 @@ final class GuiaViewController: UIPageViewController, UIPageViewControllerDataSo
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
-        // Colores de los puntos de página que dibuja el propio UIPageViewController.
         let puntos = UIPageControl.appearance(whenContainedInInstancesOf: [GuiaViewController.self])
         puntos.currentPageIndicatorTintColor = .systemBlue
         puntos.pageIndicatorTintColor = .systemGray4
@@ -39,8 +33,6 @@ final class GuiaViewController: UIPageViewController, UIPageViewControllerDataSo
             setViewControllers([primera], direction: .forward, animated: false)
         }
     }
-
-    // MARK: - UIPageViewControllerDataSource
 
     func pageViewController(_ pageViewController: UIPageViewController,
                             viewControllerBefore viewController: UIViewController) -> UIViewController? {
@@ -55,7 +47,6 @@ final class GuiaViewController: UIPageViewController, UIPageViewControllerDataSo
         return paginas[indice + 1]
     }
 
-    // Con estos dos métodos el UIPageViewController dibuja los puntos de página.
     func presentationCount(for pageViewController: UIPageViewController) -> Int {
         paginas.count
     }
@@ -68,10 +59,7 @@ final class GuiaViewController: UIPageViewController, UIPageViewControllerDataSo
         dismiss(animated: true) { [alCerrar] in alCerrar?() }
     }
 
-    // MARK: - Una vez por cuenta
-
-    /// Ids de las cuentas que ya vieron la guía. No se borra al cerrar sesión: si no,
-    /// aparecería en cada inicio de sesión.
+    // No se borra al cerrar sesión, para no repetir la guía en cada inicio.
     private static let claveCuentasQueLaVieron = "guiaVistaPorCuentas"
 
     static func debeMostrarse(para idCuenta: Int) -> Bool {
@@ -87,7 +75,6 @@ final class GuiaViewController: UIPageViewController, UIPageViewControllerDataSo
         }
     }
 
-    /// Abre la guía a pantalla completa sobre la pantalla dada.
     static func presentar(desde pantalla: UIViewController, alCerrar: (() -> Void)? = nil) {
         guard let guia = pantalla.storyboard?.instantiateViewController(withIdentifier: "GuiaVC")
                 as? GuiaViewController else {

@@ -6,7 +6,6 @@ import pe.com.novaandina.accesoseguro.entity.EstadoPase;
 import pe.com.novaandina.accesoseguro.entity.PaseVisitante;
 import pe.com.novaandina.accesoseguro.entity.Usuario;
 
-/** Un pase de visitante tal como lo muestra el portal (textos listos para la vista). */
 public record PaseFila(
         Integer id,
         String visitante,
@@ -20,7 +19,6 @@ public record PaseFila(
         boolean pendiente,
         boolean aprobado,
         boolean externo) {
-
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     public static PaseFila desde(PaseVisitante p) {

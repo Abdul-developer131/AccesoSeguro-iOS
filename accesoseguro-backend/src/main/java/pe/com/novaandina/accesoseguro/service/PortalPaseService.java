@@ -29,10 +29,8 @@ import pe.com.novaandina.accesoseguro.repository.PaseVisitanteRepository;
 import pe.com.novaandina.accesoseguro.repository.TipoDocumentoRepository;
 import pe.com.novaandina.accesoseguro.repository.UsuarioRepository;
 
-/** Pases de visitante desde el portal del administrador (secciones 6.5 y 7.3). */
 @Service
 public class PortalPaseService {
-
     private final PaseVisitanteRepository pases;
     private final EstadoPaseRepository estadosPase;
     private final EstadoQrRepository estadosQr;
@@ -53,7 +51,6 @@ public class PortalPaseService {
         this.reloj = reloj;
     }
 
-    /** Todos los pases: primero los pendientes. */
     @Transactional(readOnly = true)
     public List<PaseFila> listar() {
         return pases.paraPortal().stream().map(PaseFila::desde).toList();
@@ -64,13 +61,11 @@ public class PortalPaseService {
         return PaseFila.desde(buscar(id));
     }
 
-    /** true si el QR del pase ya se usó en la puerta. */
     @Transactional(readOnly = true)
     public boolean qrUsado(Integer paseId) {
         return codigos.dePase(paseId).map(q -> !q.estaEmitido()).orElse(false);
     }
 
-    /** Aprueba una invitación pendiente y crea su QR, que vale hasta el fin del día de la visita. */
     @Transactional
     public PaseFila aprobar(Integer adminId, Integer paseId) {
         PaseVisitante pase = pendienteBloqueado(paseId);
@@ -83,7 +78,6 @@ public class PortalPaseService {
         return PaseFila.desde(pase);
     }
 
-    /** Rechaza una invitación pendiente; el motivo lo ve el invitante en la app. */
     @Transactional
     public PaseFila rechazar(Integer adminId, Integer paseId, String motivo) {
         String texto = motivo == null ? "" : ReglasPase.limpiar(motivo);
@@ -96,7 +90,6 @@ public class PortalPaseService {
         return PaseFila.desde(pase);
     }
 
-    /** Pase de un visitante externo: nace aprobado y con su QR. Devuelve el id. */
     @Transactional
     public Integer crearExterno(Integer adminId, PaseExternoForm f) {
         TipoDocumento tipo = tiposDocumento.findById(f.getTipoDocumentoId())
@@ -115,7 +108,6 @@ public class PortalPaseService {
         return pase.getId();
     }
 
-    /** Imagen PNG del QR de un pase aprobado. */
     @Transactional(readOnly = true)
     public byte[] qrPng(Integer paseId) {
         CodigoQr qr = codigos.dePase(paseId).orElseThrow(() -> new ConflictoException(Conflicto.PASE_INEXISTENTE));
@@ -127,7 +119,6 @@ public class PortalPaseService {
                 ReglasPase.finDelDia(pase.getFechaVisita())));
     }
 
-    /** Bloquea la fila: si dos administradores revisan el mismo pase a la vez, el segundo ve el estado ya cambiado. */
     private PaseVisitante pendienteBloqueado(Integer id) {
         PaseVisitante pase = pases.buscarParaActualizar(id)
                 .orElseThrow(() -> new ConflictoException(Conflicto.PASE_INEXISTENTE));

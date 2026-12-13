@@ -8,13 +8,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/**
- * Formulario del portal para el pase de un visitante externo (sección 6.5).
- * Es una clase con getters y setters (no un record) porque Thymeleaf enlaza
- * cada campo del formulario con th:field.
- */
 public class PaseExternoForm {
-
     @NotBlank(message = "Escribe los nombres.")
     @Size(max = 80)
     private String nombres;

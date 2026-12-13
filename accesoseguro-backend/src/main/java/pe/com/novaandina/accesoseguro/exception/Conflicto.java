@@ -1,8 +1,6 @@
 package pe.com.novaandina.accesoseguro.exception;
 
-/** La operación choca con el estado actual de un QR o de un pase (409, sin evento). */
 public enum Conflicto {
-
     QR_NO_ENCONTRADO("El QR no existe."),
     QR_NO_VALIDADO("Primero hay que validar el QR."),
     VALIDADO_POR_OTRO_PORTERO("Este QR lo validó otro portero; solo él puede confirmarlo o rechazarlo."),

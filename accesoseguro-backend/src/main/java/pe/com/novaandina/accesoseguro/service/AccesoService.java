@@ -31,10 +31,8 @@ import pe.com.novaandina.accesoseguro.repository.EstadoQrRepository;
 import pe.com.novaandina.accesoseguro.repository.EventoAccesoRepository;
 import pe.com.novaandina.accesoseguro.repository.MotivoDenegacionRepository;
 
-/** Validación, confirmación y rechazo en la puerta (regla 6.3). */
 @Service
 public class AccesoService {
-
     private final CuentaService cuentas;
     private final CodigoQrRepository codigos;
     private final EstadoQrRepository estados;
@@ -67,10 +65,7 @@ public class AccesoService {
         this.horasAlerta = horasAlerta;
     }
 
-    /**
-     * Valida el QR sin consumirlo (regla 6.3.2). Si falla una verificación registra
-     * la denegación y responde DENEGADO; si pasa, el QR queda VALIDADO por este portero.
-     */
+    // Valida sin consumir el QR (regla 6.3.2); una denegación queda registrada.
     @Transactional
     public ValidacionRespuesta validar(String uidPortero, String tokenLeido) {
         Usuario portero = porteroHabilitado(uidPortero);
@@ -84,8 +79,12 @@ public class AccesoService {
         }
         CodigoQr qr = encontrado.get();
 
-        // El mismo portero vuelve a leer un QR que ya validó (p. ej. se perdió la
-        // respuesta por la red): se le reenvían los datos mientras dure la ventana (regla 6.3.8).
+        // Validado sin decisión y con la ventana vencida: si el QR sigue vigente, la validación caduca (regla 6.3.8).
+        if (qr.estaValidado() && ahora.isAfter(qr.confirmarAntesDe(ventanaSegundos)) && !qr.estaVencido(ahora)) {
+            qr.liberarValidacion(estados.getReferenceById(EstadoQr.EMITIDO));
+        }
+
+        // El mismo portero vuelve a leer el QR (p. ej. se perdió la respuesta): se reenvían los datos.
         if (qr.estaValidado() && qr.fueValidadoPor(portero)) {
             if (ahora.isAfter(qr.confirmarAntesDe(ventanaSegundos))) {
                 return denegar(qr, portero, Denegacion.QR_VENCIDO, ahora);
@@ -101,12 +100,10 @@ public class AccesoService {
         }
         LocalDate hoyEnLima = LocalDate.now(reloj.withZone(TiempoConfig.ZONA_LIMA));
         if (qr.esDeVisitante()) {
-            // Pase de visitante (regla 6.5): después del día de la visita ya cayó en QR_VENCIDO.
             PaseVisitante pase = qr.getPase();
             if (hoyEnLima.isBefore(pase.getFechaVisita())) {
                 return denegar(qr, portero, Denegacion.PASE_FUERA_DE_FECHA, ahora);
             }
-            // El pase deja de valer si quien lo registró ya no está habilitado (regla 6.5.6).
             Usuario responsable = pase.getRegistradoPor();
             if (!responsable.estaActivo() || !responsable.estaVigente(hoyEnLima)) {
                 return denegar(qr, portero, Denegacion.RESPONSABLE_NO_HABILITADO, ahora);
@@ -122,28 +119,21 @@ public class AccesoService {
         }
 
         qr.validar(portero, estados.getReferenceById(EstadoQr.VALIDADO), ahora);
-        // Si la foto no se puede leer, FotoNoDisponibleException deshace la transacción
-        // y el QR sigue EMITIDO: o llega todo o no llega nada.
         return respuestaValidado(qr);
     }
 
-    /** El portero confirma que la persona coincide con la foto: registra el ingreso. */
     @Transactional
     public DecisionRespuesta confirmar(String uidPortero, String token) {
         return decidir(uidPortero, token, true, null);
     }
 
-    /** El portero rechaza por suplantación: registra la denegación con la observación. */
     @Transactional
     public DecisionRespuesta rechazar(String uidPortero, String token, String observacion) {
         String nota = observacion == null || observacion.isBlank() ? null : observacion.strip();
         return decidir(uidPortero, token, false, nota);
     }
 
-    /**
-     * Confirmar o rechazar (reglas 6.3.3 a 6.3.7). Ambos consumen el QR.
-     * Un reintento de la misma decisión devuelve el evento existente sin duplicarlo.
-     */
+    // Confirmar y rechazar consumen el QR; un reintento devuelve la decisión ya registrada.
     private DecisionRespuesta decidir(String uidPortero, String token, boolean esIngreso, String observacion) {
         Usuario portero = porteroHabilitado(uidPortero);
         LocalDateTime ahora = LocalDateTime.now(reloj).truncatedTo(ChronoUnit.MILLIS);
@@ -157,8 +147,6 @@ public class AccesoService {
             throw new ConflictoException(Conflicto.VALIDADO_POR_OTRO_PORTERO);
         }
 
-        // Reintento: se revisa antes que la ventana para que un reintento tardío
-        // reciba la decisión ya registrada y no un error.
         if (qr.estaConsumido()) {
             EventoAcceso previo = eventos.decision(qr)
                     .orElseThrow(() -> new IllegalStateException("QR consumido sin decisión: " + qr.getId()));
@@ -181,11 +169,6 @@ public class AccesoService {
         return DecisionRespuesta.desde(evento, false);
     }
 
-    /**
-     * "Mi turno" (sección 8.1): todas las lecturas que registró el portero hoy, en hora de
-     * Lima (ingresos, rechazos y denegaciones automáticas). El instituto cierra antes de la
-     * medianoche, así que el día coincide con el turno. Las de otros porteros no se incluyen.
-     */
     @Transactional(readOnly = true)
     public List<LecturaTurnoRespuesta> turno(String uidPortero) {
         Usuario portero = porteroHabilitado(uidPortero);
@@ -221,7 +204,7 @@ public class AccesoService {
         Usuario titular = qr.getUsuario();
         String foto = fotos.miniaturaEnBase64(titular.getFotoRuta());
         var ultimoIngreso = eventos.ultimoIngreso(titular).map(t -> t.toInstant(ZoneOffset.UTC)).orElse(null);
-        // Alerta, no bloquea: un rechazo puede ser un error del portero (sección 5).
+        // Alerta de suplantación: avisa, no bloquea.
         LocalDateTime desde = LocalDateTime.now(reloj).minusHours(horasAlerta);
         var ultimaSuplantacion = eventos.ultimaSuplantacion(titular, desde)
                 .map(t -> t.toInstant(ZoneOffset.UTC)).orElse(null);
