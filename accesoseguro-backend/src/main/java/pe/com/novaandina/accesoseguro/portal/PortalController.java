@@ -2,7 +2,10 @@ package pe.com.novaandina.accesoseguro.portal;
 
 import java.time.LocalDate;
 
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.web.WebAttributes;
@@ -27,8 +30,12 @@ import pe.com.novaandina.accesoseguro.config.TiempoConfig;
 import pe.com.novaandina.accesoseguro.dto.PaseExternoForm;
 import pe.com.novaandina.accesoseguro.dto.PaseFila;
 import pe.com.novaandina.accesoseguro.exception.ConflictoException;
+import pe.com.novaandina.accesoseguro.exception.FotoNoDisponibleException;
 import pe.com.novaandina.accesoseguro.exception.SolicitudInvalidaException;
+import pe.com.novaandina.accesoseguro.service.PortalEventoService;
+import pe.com.novaandina.accesoseguro.service.PortalPanelService;
 import pe.com.novaandina.accesoseguro.service.PortalPaseService;
+import pe.com.novaandina.accesoseguro.service.PortalUsuarioService;
 
 /** Páginas del portal del administrador (Thymeleaf, sección 7.3). */
 @Controller
@@ -36,9 +43,16 @@ import pe.com.novaandina.accesoseguro.service.PortalPaseService;
 public class PortalController {
 
     private final PortalPaseService pases;
+    private final PortalEventoService eventos;
+    private final PortalPanelService panel;
+    private final PortalUsuarioService usuarios;
 
-    public PortalController(PortalPaseService pases) {
+    public PortalController(PortalPaseService pases, PortalEventoService eventos, PortalPanelService panel,
+            PortalUsuarioService usuarios) {
         this.pases = pases;
+        this.eventos = eventos;
+        this.panel = panel;
+        this.usuarios = usuarios;
     }
 
     /** Nombre del administrador para el encabezado de todas las páginas (nulo en el login). */
@@ -58,9 +72,94 @@ public class PortalController {
         return "admin/login";
     }
 
+    /** Panel con las estadísticas del día y de los últimos 7 días. */
     @GetMapping({ "", "/" })
-    String inicio() {
-        return "redirect:/admin/pases";
+    String inicio(Model model) {
+        model.addAttribute("panel", panel.panel());
+        model.addAttribute("dias", PortalPanelService.DIAS);
+        return "admin/panel";
+    }
+
+    @GetMapping("/usuarios")
+    String usuarios(@RequestParam(required = false) String texto, @RequestParam(required = false) Short rol,
+            @RequestParam(required = false) Short estado, @RequestParam(defaultValue = "0") int pagina, Model model) {
+        model.addAttribute("texto", texto);
+        model.addAttribute("rol", rol);
+        model.addAttribute("estado", estado);
+        model.addAttribute("pagina", usuarios.buscar(texto, rol, estado, pagina));
+        return "admin/usuarios";
+    }
+
+    @GetMapping("/usuarios/{id}")
+    String ficha(@PathVariable Integer id, Model model) {
+        model.addAttribute("u", usuarios.ficha(id));
+        model.addAttribute("eventos", usuarios.ultimosEventos(id));
+        return "admin/ficha";
+    }
+
+    /** La misma miniatura que ve el portero; 404 si el archivo no existe (la página muestra un aviso). */
+    @GetMapping("/usuarios/{id}/foto.jpg")
+    ResponseEntity<byte[]> fotoUsuario(@PathVariable Integer id) {
+        try {
+            return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).cacheControl(CacheControl.noStore())
+                    .body(usuarios.foto(id));
+        } catch (FotoNoDisponibleException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @PostMapping("/usuarios/{id}/estado")
+    String cambiarEstado(@AuthenticationPrincipal AdminSesion admin, @PathVariable Integer id,
+            @RequestParam boolean activo, RedirectAttributes flash) {
+        try {
+            var u = usuarios.cambiarEstado(admin.id(), id, activo);
+            flash.addFlashAttribute("mensaje", activo
+                    ? "Cuenta de " + u.nombre() + " activada."
+                    : "Cuenta de " + u.nombre() + " desactivada: desde ahora la app y la API la rechazan.");
+        } catch (IllegalArgumentException e) {
+            flash.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/admin/usuarios/" + id;
+    }
+
+    @PostMapping("/usuarios/{id}/vigencia")
+    String cambiarVigencia(@PathVariable Integer id,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+            RedirectAttributes flash) {
+        try {
+            var u = usuarios.cambiarVigencia(id, fecha);
+            flash.addFlashAttribute("mensaje", "Vigencia de " + u.nombre() + " cambiada al " + u.vigenciaTexto()
+                    + (u.vigente() ? "." : ": la cuenta queda vencida desde hoy."));
+        } catch (IllegalArgumentException e) {
+            flash.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/admin/usuarios/" + id;
+    }
+
+    /**
+     * Bitácora de ingresos y denegados con filtros (GET: la URL con los filtros se puede
+     * guardar o compartir) y las alertas de seguridad de los últimos días.
+     */
+    @GetMapping("/eventos")
+    String eventos(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
+            @RequestParam(required = false) String resultado,
+            @RequestParam(required = false) Integer portero,
+            @RequestParam(required = false) String texto,
+            @RequestParam(defaultValue = "0") int pagina,
+            Model model) {
+        LocalDate hoy = eventos.hoyEnLima();
+        var filtro = new PortalEventoService.Filtro(desde != null ? desde : hoy, hasta != null ? hasta : hoy,
+                resultado, portero, texto);
+        model.addAttribute("filtro", filtro);
+        model.addAttribute("pagina", eventos.buscar(filtro, pagina));
+        model.addAttribute("alertas", eventos.alertas());
+        model.addAttribute("diasAlertas", PortalEventoService.DIAS_ALERTAS);
+        model.addAttribute("desdeAlertas", hoy.minusDays(PortalEventoService.DIAS_ALERTAS - 1L));
+        model.addAttribute("hoy", hoy);
+        model.addAttribute("motivos", eventos.motivos());
+        model.addAttribute("porteros", eventos.porteros());
+        return "admin/eventos";
     }
 
     @GetMapping("/pases")

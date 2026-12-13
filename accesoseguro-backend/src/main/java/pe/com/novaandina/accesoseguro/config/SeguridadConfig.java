@@ -44,7 +44,7 @@ public class SeguridadConfig {
                 .loginProcessingUrl("/admin/login")
                 .usernameParameter("correo")
                 .passwordParameter("clave")
-                .defaultSuccessUrl("/admin/pases", true)
+                .defaultSuccessUrl("/admin", true)
                 .failureUrl("/admin/login?error")
                 .permitAll())
             .logout(salir -> salir

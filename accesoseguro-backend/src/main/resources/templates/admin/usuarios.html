@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragmentos :: cabeza('Usuarios')}"></head>
+<body>
+<header th:replace="~{admin/fragmentos :: barra}"></header>
+<main class="contenido">
+    <div th:replace="~{admin/fragmentos :: avisos}"></div>
+
+    <h1>Usuarios</h1>
+    <form class="filtros" th:action="@{/admin/usuarios}" method="get">
+        <label>Nombre, correo, código o documento <input type="text" name="texto" th:value="${texto}" maxlength="80"></label>
+        <label>Rol
+            <select name="rol">
+                <option value="">Todos</option>
+                <option value="1" th:selected="${rol == 1}">Estudiante</option>
+                <option value="2" th:selected="${rol == 2}">Docente</option>
+                <option value="3" th:selected="${rol == 3}">Personal</option>
+                <option value="4" th:selected="${rol == 4}">Seguridad</option>
+                <option value="5" th:selected="${rol == 5}">Administrador</option>
+            </select>
+        </label>
+        <label>Estado
+            <select name="estado">
+                <option value="">Todos</option>
+                <option value="1" th:selected="${estado == 1}">Activos</option>
+                <option value="2" th:selected="${estado == 2}">Inactivos</option>
+            </select>
+        </label>
+        <button type="submit" class="boton">Buscar</button>
+        <a class="enlace-suave" th:href="@{/admin/usuarios}">Limpiar</a>
+    </form>
+
+    <p class="suave" th:text="${pagina.totalElements} + ' usuario(s)'">12 usuario(s)</p>
+    <table th:unless="${pagina.empty}">
+        <thead>
+        <tr><th>Nombre</th><th>Rol</th><th>Código</th><th>Documento</th><th>Estado</th><th>Vigencia</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="u : ${pagina.content}">
+            <td><a th:href="@{/admin/usuarios/{id}(id=${u.id})}" th:text="${u.nombre}">Ana Torres Medina</a>
+                <div class="suave" th:text="${u.correo}">miembro@accesoseguro.com</div></td>
+            <td th:text="${u.rol}">Estudiante</td>
+            <td th:text="${u.codigo} ?: '—'">I202610001</td>
+            <td th:text="${u.documento}">DNI 71234567</td>
+            <td><span class="resultado" th:classappend="${u.activo} ? 'ingreso' : 'denegado'"
+                      th:text="${u.activo} ? 'Activo' : 'Inactivo'">Activo</span></td>
+            <td><span th:text="${u.vigenciaTexto}" th:classappend="${u.vigente} ? '' : 'vencida'">08/02/2027</span></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav class="paginas" th:if="${pagina.totalPages > 1}">
+        <a th:if="${pagina.hasPrevious()}" th:href="@{/admin/usuarios(texto=${texto},rol=${rol},estado=${estado},pagina=${pagina.number - 1})}">← Anterior</a>
+        <span th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages}">Página 1 de 2</span>
+        <a th:if="${pagina.hasNext()}" th:href="@{/admin/usuarios(texto=${texto},rol=${rol},estado=${estado},pagina=${pagina.number + 1})}">Siguiente →</a>
+    </nav>
+</main>
+</body>
+</html>

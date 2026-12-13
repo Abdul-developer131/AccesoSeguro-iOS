@@ -48,4 +48,8 @@ public interface PaseVisitanteRepository extends JpaRepository<PaseVisitante, In
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from PaseVisitante p where p.id = :id")
     Optional<PaseVisitante> buscarParaActualizar(Integer id);
+
+    /** Panel: invitaciones pendientes de revisión. */
+    @Query("select count(p) from PaseVisitante p where p.estado.id = 1")
+    long pendientes();
 }

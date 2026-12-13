@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragmentos :: cabeza(${u.nombre})}"></head>
+<body>
+<header th:replace="~{admin/fragmentos :: barra}"></header>
+<main class="contenido">
+    <div th:replace="~{admin/fragmentos :: avisos}"></div>
+    <p><a th:href="@{/admin/usuarios}">← Usuarios</a></p>
+
+    <section class="tarjeta ficha">
+        <div class="foto">
+            <img th:src="@{/admin/usuarios/{id}/foto.jpg(id=${u.id})}" alt="Foto del usuario"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+            <div class="sin-foto">Sin foto en el servidor</div>
+        </div>
+        <div class="datos">
+            <h1 th:text="${u.nombre}">Ana Torres Medina</h1>
+            <p><span th:text="${u.rol}">Estudiante</span><span th:if="${u.codigo}" th:text="' · ' + ${u.codigo}"> · I202610001</span></p>
+            <p class="suave" th:text="${u.correo} + ' · ' + ${u.documento}">miembro@accesoseguro.com · DNI 71234567</p>
+            <p>
+                <span class="resultado" th:classappend="${u.activo} ? 'ingreso' : 'denegado'" th:text="${u.activo} ? 'Activo' : 'Inactivo'">Activo</span>
+                <span class="vigente" th:classappend="${u.vigente} ? '' : 'vencida'"
+                      th:text="${u.vigente} ? 'Vigente hasta ' + ${u.vigenciaTexto} : 'Vencida (vigencia hasta ' + ${u.vigenciaTexto} + ')'">Vigente hasta 08/02/2027</span>
+            </p>
+            <p class="suave" th:text="${u.administrador} ? 'Usa el portal web, no la app' : (${u.primerIngreso} != null ? 'Primer inicio de sesión en la app: ' + ${u.primerIngreso} : 'Aún no inicia sesión en la app')">Primer inicio de sesión: 04/12/2026 10:15</p>
+        </div>
+    </section>
+
+    <div class="dos-columnas">
+        <section class="tarjeta">
+            <h2>Estado de la cuenta</h2>
+            <p class="suave">Desactivar es la revocación inmediata: la app y la API rechazan la cuenta desde su siguiente pedido.</p>
+            <form th:action="@{/admin/usuarios/{id}/estado(id=${u.id})}" method="post">
+                <input type="hidden" name="activo" th:value="${!u.activo}">
+                <button type="submit" class="boton" th:classappend="${u.activo} ? 'peligro' : ''"
+                        th:text="${u.activo} ? 'Desactivar cuenta' : 'Activar cuenta'">Desactivar cuenta</button>
+            </form>
+        </section>
+        <section class="tarjeta">
+            <h2>Vigencia</h2>
+            <p class="suave">Último día en que puede entrar (inclusive). Una fecha pasada la deja vencida desde ya.</p>
+            <form class="en-linea" th:action="@{/admin/usuarios/{id}/vigencia(id=${u.id})}" method="post">
+                <input type="date" name="fecha" th:value="${u.vigencia}" required>
+                <button type="submit" class="boton">Guardar</button>
+            </form>
+        </section>
+    </div>
+
+    <h1>Últimos accesos con su cuenta</h1>
+    <p class="suave" th:if="${#lists.isEmpty(eventos)}">Sin ingresos ni denegados con esta cuenta.</p>
+    <table th:unless="${#lists.isEmpty(eventos)}">
+        <thead><tr><th>Fecha y hora</th><th>Resultado</th><th>Portero</th><th>Observación</th></tr></thead>
+        <tbody>
+        <tr th:each="e : ${eventos}">
+            <td th:text="${e.fechaHora}">11/12/2026 18:05:29</td>
+            <td><span class="resultado" th:classappend="${e.ingreso} ? 'ingreso' : 'denegado'" th:text="${e.resultado}">Ingreso</span></td>
+            <td th:text="${e.portero}">Julio Huamán Quispe</td>
+            <td th:text="${e.observacion}"></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

@@ -99,6 +99,16 @@ public class Usuario {
         return !hoyEnLima.isAfter(fechaFinVigencia);
     }
 
+    /** Portal: activar o desactivar la cuenta (revocación inmediata, regla 6.1.5). */
+    public void cambiarEstado(EstadoUsuario nuevo) {
+        this.estado = nuevo;
+    }
+
+    /** Portal: nueva fecha fin de vigencia (inclusiva, regla 6.1.7). */
+    public void cambiarVigencia(LocalDate nuevaFecha) {
+        this.fechaFinVigencia = nuevaFecha;
+    }
+
     /** Registra el primer uso de la cuenta; las llamadas posteriores no lo cambian. */
     public void registrarPrimerIngreso(LocalDateTime ahoraUtc) {
         if (primerIngresoEn == null) {

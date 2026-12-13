@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragmentos :: cabeza('Panel')}"></head>
+<body>
+<header th:replace="~{admin/fragmentos :: barra}"></header>
+<main class="contenido">
+    <div th:replace="~{admin/fragmentos :: avisos}"></div>
+
+    <h1>Hoy <span class="suave" th:text="${#temporals.format(panel.hoy, 'dd/MM/yyyy')}">13/12/2026</span></h1>
+    <div class="tarjetas">
+        <a class="indicador ok" th:href="@{/admin/eventos(resultado='INGRESOS')}">
+            <strong th:text="${panel.ingresosHoy}">12</strong><span>Ingresos</span></a>
+        <a class="indicador mal" th:href="@{/admin/eventos(resultado='DENEGADOS')}">
+            <strong th:text="${panel.denegadosHoy}">3</strong><span>Denegados</span></a>
+        <a class="indicador mal" th:href="@{/admin/eventos(resultado=6)}">
+            <strong th:text="${panel.suplantacionesHoy}">1</strong><span>Suplantaciones</span></a>
+        <a class="indicador" th:href="@{/admin/pases}">
+            <strong th:text="${panel.pasesPendientes}">2</strong><span>Invitaciones por revisar</span>
+            <small class="suave">Pendientes de cualquier fecha</small></a>
+    </div>
+
+    <h1>Últimos <span th:text="${dias}">7</span> días</h1>
+    <div class="dos-columnas">
+        <section class="tarjeta">
+            <h2>Ingresos y denegados por día</h2>
+            <div class="barras">
+                <a class="dia" th:each="d : ${panel.semana}"
+                   th:href="@{/admin/eventos(desde=${d.fecha},hasta=${d.fecha})}">
+                    <span class="etiqueta" th:text="${d.etiqueta}">lun 07/12</span>
+                    <span class="pista">
+                        <span class="barra-ok" th:style="'width:' + ${d.pctIngresos} + '%'"></span>
+                        <span class="barra-mal" th:style="'width:' + ${d.pctDenegados} + '%'"></span>
+                    </span>
+                    <span class="cifras" th:text="${d.ingresos} + ' / ' + ${d.denegados}">5 / 1</span>
+                </a>
+            </div>
+            <p class="suave leyenda"><span class="punto ok"></span> ingresos <span class="punto mal"></span> denegados</p>
+        </section>
+
+        <section class="tarjeta">
+            <h2>Denegados por motivo <span class="suave" th:text="'(' + ${panel.denegadosSemana} + ')'">(4)</span></h2>
+            <p class="suave" th:if="${#lists.isEmpty(panel.motivosSemana)}">Sin denegados en estos días.</p>
+            <div class="barras">
+                <a class="dia" th:each="m : ${panel.motivosSemana}"
+                   th:href="@{/admin/eventos(desde=${panel.inicioSemana},hasta=${panel.hoy},resultado=${m.id})}">
+                    <span class="etiqueta ancha" th:text="${m.texto}">QR ya usado</span>
+                    <span class="pista"><span class="barra-mal" th:style="'width:' + ${m.pct} + '%'"></span></span>
+                    <span class="cifras" th:text="${m.cantidad}">2</span>
+                </a>
+            </div>
+        </section>
+    </div>
+
+    <div class="tarjetas">
+        <div class="indicador">
+            <strong th:text="${panel.tiempoPromedio}">4.2 s</strong>
+            <span>Tiempo promedio de verificación (OBJ 3, meta ≤ 5 s)</span>
+            <small class="suave" th:text="'Entre validar y decidir, en ' + ${panel.decisionesSemana} + ' ingresos y suplantaciones de la semana'">en 9 decisiones</small>
+        </div>
+        <a class="indicador" th:href="@{/admin/usuarios(estado=1)}">
+            <strong th:text="${panel.cuentasSinUsar}">6</strong>
+            <span>Cuentas activas que aún no inician sesión en la app</span>
+            <small class="suave">Pueden no haber definido su contraseña (regla 6.1.3)</small>
+        </a>
+    </div>
+</main>
+</body>
+</html>

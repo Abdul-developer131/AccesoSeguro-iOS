@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Limit;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -65,4 +67,80 @@ public interface EventoAccesoRepository extends JpaRepository<EventoAcceso, Long
             order by e.registradoEn desc
             """)
     List<EventoAcceso> delPortero(Usuario portero, LocalDateTime desde, LocalDateTime hasta);
+
+    /**
+     * Bitácora del portal (sección 7.3): eventos entre dos instantes UTC, del más reciente al
+     * más antiguo, con filtros opcionales (nulo = sin filtro). {@code ingreso}: true solo
+     * ingresos, false solo denegados. {@code texto} ya viene en minúsculas y con % (LIKE):
+     * busca en nombre, código o documento del titular o del visitante.
+     */
+    @Query(value = """
+            select e from EventoAcceso e
+            join fetch e.portero po
+            left join fetch e.codigoQr q left join fetch q.usuario u left join fetch u.rol
+            left join fetch q.pase p left join fetch p.tipoDocumento
+            left join fetch e.motivo m
+            where e.registradoEn >= :desde and e.registradoEn < :hasta
+              and (:ingreso is null or (:ingreso = true and m is null) or (:ingreso = false and m is not null))
+              and (:motivoId is null or m.id = :motivoId)
+              and (:porteroId is null or po.id = :porteroId)
+              and (:texto is null
+                   or lower(concat(u.nombres, ' ', u.apellidos)) like :texto
+                   or lower(u.codigoInstitucional) like :texto
+                   or lower(u.numeroDocumento) like :texto
+                   or lower(concat(p.nombres, ' ', p.apellidos)) like :texto
+                   or lower(p.numeroDocumento) like :texto)
+            order by e.registradoEn desc
+            """, countQuery = """
+            select count(e) from EventoAcceso e
+            join e.portero po
+            left join e.codigoQr q left join q.usuario u
+            left join q.pase p
+            left join e.motivo m
+            where e.registradoEn >= :desde and e.registradoEn < :hasta
+              and (:ingreso is null or (:ingreso = true and m is null) or (:ingreso = false and m is not null))
+              and (:motivoId is null or m.id = :motivoId)
+              and (:porteroId is null or po.id = :porteroId)
+              and (:texto is null
+                   or lower(concat(u.nombres, ' ', u.apellidos)) like :texto
+                   or lower(u.codigoInstitucional) like :texto
+                   or lower(u.numeroDocumento) like :texto
+                   or lower(concat(p.nombres, ' ', p.apellidos)) like :texto
+                   or lower(p.numeroDocumento) like :texto)
+            """)
+    Page<EventoAcceso> bitacora(LocalDateTime desde, LocalDateTime hasta, Boolean ingreso, Short motivoId,
+            Integer porteroId, String texto, Pageable pagina);
+
+    /**
+     * Alertas de seguridad del portal: suplantaciones (6) y QR no reconocidos (1) desde un
+     * instante UTC, de la más reciente a la más antigua.
+     */
+    @Query("""
+            select e from EventoAcceso e
+            join fetch e.portero
+            left join fetch e.codigoQr q left join fetch q.usuario u left join fetch u.rol
+            left join fetch q.pase p left join fetch p.tipoDocumento
+            join fetch e.motivo m
+            where m.id in (1, 6) and e.registradoEn >= :desde
+            order by e.registradoEn desc
+            """)
+    List<EventoAcceso> alertas(LocalDateTime desde, Limit limite);
+
+    /** Panel: instante y motivo (nulo = ingreso) de cada evento entre dos instantes UTC. */
+    @Query("""
+            select e.registradoEn, m.id from EventoAcceso e left join e.motivo m
+            where e.registradoEn >= :desde and e.registradoEn < :hasta
+            """)
+    List<Object[]> resumen(LocalDateTime desde, LocalDateTime hasta);
+
+    /**
+     * Panel, OBJ 3: validación y registro de los eventos decididos por el portero (ingresos y
+     * suplantaciones). Las denegaciones automáticas no cuentan: ahí ambos tiempos son iguales.
+     */
+    @Query("""
+            select e.validadoEn, e.registradoEn from EventoAcceso e left join e.motivo m
+            where e.codigoQr is not null and (m is null or m.id = 6)
+              and e.registradoEn >= :desde and e.registradoEn < :hasta
+            """)
+    List<Object[]> decididos(LocalDateTime desde, LocalDateTime hasta);
 }

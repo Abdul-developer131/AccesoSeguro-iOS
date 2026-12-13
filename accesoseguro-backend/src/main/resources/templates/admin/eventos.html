@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragmentos :: cabeza('Bitácora')}"></head>
+<body>
+<header th:replace="~{admin/fragmentos :: barra}"></header>
+<main class="contenido">
+    <div th:replace="~{admin/fragmentos :: avisos}"></div>
+
+    <h1>Alertas de seguridad <span class="suave" th:text="'(últimos ' + ${diasAlertas} + ' días)'">(últimos 7 días)</span></h1>
+    <p class="suave" th:if="${#lists.isEmpty(alertas)}">Sin suplantaciones ni QR no reconocidos en estos días.</p>
+    <div th:unless="${#lists.isEmpty(alertas)}">
+        <p class="atajos">
+            Ver todas:
+            <a th:href="@{/admin/eventos(desde=${desdeAlertas},hasta=${hoy},resultado=6)}">suplantaciones</a> ·
+            <a th:href="@{/admin/eventos(desde=${desdeAlertas},hasta=${hoy},resultado=1)}">QR no reconocidos</a>
+        </p>
+        <table class="alertas">
+            <thead>
+            <tr><th>Fecha y hora</th><th>Cuenta usada</th><th>Alerta</th><th>Portero</th><th>Observación</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${alertas}">
+                <td th:text="${a.fechaHora}">13/12/2026 18:11:22</td>
+                <td>
+                    <a th:if="${a.usuarioId}" th:href="@{/admin/usuarios/{id}(id=${a.usuarioId})}" th:text="${a.persona}">Ana Torres Medina</a>
+                    <span th:unless="${a.usuarioId}" th:text="${a.persona}">QR no reconocido</span>
+                    <div class="suave" th:text="${a.detalle}">Estudiante · I202610001</div>
+                </td>
+                <td><span class="resultado denegado" th:text="${a.resultado}">Suplantación</span></td>
+                <td th:text="${a.portero}">Julio Huamán Quispe</td>
+                <td th:text="${a.observacion}">Rechazado por suplantación</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h1>Bitácora de ingresos y denegados</h1>
+    <form class="filtros" th:action="@{/admin/eventos}" method="get">
+        <label>Desde <input type="date" name="desde" th:value="${filtro.desde}"></label>
+        <label>Hasta <input type="date" name="hasta" th:value="${filtro.hasta}"></label>
+        <label>Resultado
+            <select name="resultado">
+                <option value="" th:selected="${filtro.resultado == null or filtro.resultado == ''}">Todos</option>
+                <option value="INGRESOS" th:selected="${filtro.resultado == 'INGRESOS'}">Solo ingresos</option>
+                <option value="DENEGADOS" th:selected="${filtro.resultado == 'DENEGADOS'}">Solo denegados</option>
+                <option th:each="m : ${motivos}" th:value="${m.id}" th:selected="${filtro.resultado == m.id}"
+                        th:text="'Denegado: ' + ${m.texto}">Denegado: QR vencido</option>
+            </select>
+        </label>
+        <label>Portero
+            <select name="portero">
+                <option value="">Todos</option>
+                <option th:each="p : ${porteros}" th:value="${p.id}" th:selected="${filtro.porteroId == p.id}"
+                        th:text="${p.nombres} + ' ' + ${p.apellidos}">Julio Huamán Quispe</option>
+            </select>
+        </label>
+        <label>Nombre, código o documento <input type="text" name="texto" th:value="${filtro.texto}" maxlength="80"></label>
+        <button type="submit" class="boton">Filtrar</button>
+        <a class="enlace-suave" th:href="@{/admin/eventos}">Limpiar</a>
+    </form>
+
+    <p class="suave" th:text="${pagina.totalElements} + ' evento(s)'">12 evento(s)</p>
+    <p class="suave" th:if="${pagina.empty}">No hay eventos con estos filtros.</p>
+    <table th:unless="${pagina.empty}">
+        <thead>
+        <tr><th>Fecha y hora</th><th>Persona</th><th>Resultado</th><th>Portero</th><th>Observación</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="e : ${pagina.content}">
+            <td th:text="${e.fechaHora}">13/12/2026 18:05:29</td>
+            <td>
+                <a th:if="${e.usuarioId}" th:href="@{/admin/usuarios/{id}(id=${e.usuarioId})}" th:text="${e.persona}">Ana Torres Medina</a>
+                <span th:unless="${e.usuarioId}" th:text="${e.persona}">Carlos Torres Medina</span>
+                <div class="suave" th:text="${e.detalle}">Estudiante · I202610001</div>
+            </td>
+            <td><span class="resultado" th:classappend="${e.ingreso} ? 'ingreso' : 'denegado'" th:text="${e.resultado}">Ingreso</span></td>
+            <td th:text="${e.portero}">Julio Huamán Quispe</td>
+            <td th:text="${e.observacion}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav class="paginas" th:if="${pagina.totalPages > 1}">
+        <a th:if="${pagina.hasPrevious()}"
+           th:href="@{/admin/eventos(desde=${filtro.desde},hasta=${filtro.hasta},resultado=${filtro.resultado},portero=${filtro.porteroId},texto=${filtro.texto},pagina=${pagina.number - 1})}">← Anterior</a>
+        <span th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages}">Página 1 de 3</span>
+        <a th:if="${pagina.hasNext()}"
+           th:href="@{/admin/eventos(desde=${filtro.desde},hasta=${filtro.hasta},resultado=${filtro.resultado},portero=${filtro.porteroId},texto=${filtro.texto},pagina=${pagina.number + 1})}">Siguiente →</a>
+    </nav>
+</main>
+</body>
+</html>

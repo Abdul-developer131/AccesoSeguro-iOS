@@ -11,6 +11,9 @@
 <header th:fragment="barra" class="barra">
     <span class="marca">AccesoSeguro · Administración</span>
     <nav>
+        <a th:href="@{/admin}">Panel</a>
+        <a th:href="@{/admin/eventos}">Bitácora</a>
+        <a th:href="@{/admin/usuarios}">Usuarios</a>
         <a th:href="@{/admin/pases}">Invitaciones y pases</a>
         <a th:href="@{/admin/pases/nuevo}">Nuevo pase externo</a>
     </nav>
