@@ -9,7 +9,14 @@ Proyecto del curso Desarrollo de Aplicaciones Móviles II (Cibertec).
 | `BD/` | Scripts de la base de datos MySQL |
 | `accesoseguro-backend/` | API REST (Spring Boot) y portal del administrador (Thymeleaf) |
 
-Todo corre en la misma Mac: MySQL, el backend y el simulador de iOS. Se levanta en este orden: **base de datos → fotos → backend → app**.
+El backend y la base de datos están **desplegados en Railway** y la app ya apunta ahí: para usarla solo hacen falta Xcode e internet (sección *Despliegue*).
+
+| | URL |
+|---|---|
+| API | https://backend-production-314049fe.up.railway.app |
+| Portal del administrador | https://backend-production-314049fe.up.railway.app/admin |
+
+Las secciones 1 a 3 explican cómo levantar todo en una Mac (**base de datos → backend → app**) para desarrollar sin tocar el despliegue.
 
 ---
 
@@ -22,6 +29,8 @@ Todo corre en la misma Mac: MySQL, el backend y el simulador de iOS. Se levanta 
 | Xcode | 26.2 o superior | Xcode → About Xcode |
 | Internet | — | Firebase (inicio de sesión) y la verificación del token la necesitan |
 
+Para usar la app con el despliegue basta Xcode e internet; MySQL y el JDK solo hacen falta para levantar todo en local.
+
 No hace falta instalar Maven: el backend trae `./mvnw`, que lo descarga solo. IntelliJ es opcional.
 
 ---
@@ -32,7 +41,7 @@ No hace falta instalar Maven: el backend trae `./mvnw`, que lo descarga solo. In
 2. En MySQL Workbench, abre y ejecuta (rayo ⚡) en este orden:
    1. `BD/01_esquema.sql`: crea la base `accesoseguro`. **Si ya existía, la borra y la crea de nuevo.**
    2. `BD/02_datos_prueba.sql`: carga los usuarios de prueba.
-   3. (Opcional) `BD/03_pruebas_restricciones.sql`: comprueba las restricciones. Debe mostrar 17 casos OK y no deja cambios.
+   3. (Opcional) `BD/03_pruebas_restricciones.sql`: comprueba las restricciones. Debe mostrar 27 casos OK y no deja cambios.
 
    Desde la Terminal es equivalente:
    ```bash
@@ -46,15 +55,13 @@ No hace falta instalar Maven: el backend trae `./mvnw`, que lo descarga solo. In
 
 ## 2. Fotos
 
-Las fotos no están en el repositorio porque son datos personales; se comparten por un canal privado del equipo.
+Las fotos de prueba ya están en `accesoseguro-backend/fotos/`: son rostros generados por IA (thispersondoesnotexist.com) de personas que no existen, con el sello "FOTO DE PRUEBA". Cada cuenta tiene su foto (`ana.jpg`) y su miniatura con el sufijo `_min` (`ana_min.jpg`), que es la que la API envía al portero.
 
-1. Crea la carpeta `accesoseguro-backend/fotos/`.
-2. Copia ahí cada foto con el nombre que indica `foto_ruta` en `02_datos_prueba.sql` (por ejemplo `ana.jpg`) **y su miniatura** con el sufijo `_min` (`ana_min.jpg`). La API envía al portero la miniatura.
-3. Para crear una miniatura de 400 px con la herramienta que trae macOS:
-   ```bash
-   cd accesoseguro-backend/fotos
-   sips -Z 400 ana.jpg --out ana_min.jpg
-   ```
+Para agregar una foto nueva, crea la miniatura de 400 px con la herramienta que trae macOS:
+```bash
+cd accesoseguro-backend/fotos
+sips -Z 400 nueva.jpg --out nueva_min.jpg
+```
 
 Si falta la miniatura del titular, validar su QR responde `500 FOTO_NO_DISPONIBLE`.
 
@@ -115,8 +122,8 @@ En `accesoseguro-backend/http/` están las pruebas (`perfil.http`, `qr.http`, `a
 ## 4. App iOS
 
 1. Abre `AccesoSeguro/AccesoSeguro.xcodeproj` en Xcode.
-2. La app llama a la API en `http://localhost:8080`. El simulador comparte la red de la Mac, así que `localhost` es el backend del paso 3.
-3. iOS bloquea HTTP sin cifrar por defecto (App Transport Security). Para permitirlo **solo hacia la red local**, el `Info.plist` debe incluir:
+2. La app llama a la API desplegada en Railway (`APIConfig.baseURL` en `AccesoSeguro/Red/APIClient.swift`). Para usar el backend local del paso 3, cambia esa dirección a `http://localhost:8080`: el simulador comparte la red de la Mac.
+3. Railway usa HTTPS. Para el backend local, iOS bloquea HTTP sin cifrar por defecto (App Transport Security); para permitirlo **solo hacia la red local**, el `Info.plist` ya incluye:
    ```xml
    <key>NSAppTransportSecurity</key>
    <dict>
@@ -131,7 +138,7 @@ En `accesoseguro-backend/http/` están las pruebas (`perfil.http`, `qr.http`, `a
 
 ## 5. Portal del administrador
 
-Va dentro del backend: con el backend corriendo, abre **http://localhost:8080/admin** en el navegador de la Mac e inicia sesión con la cuenta del administrador.
+Va dentro del backend: abre **https://backend-production-314049fe.up.railway.app/admin** (o **http://localhost:8080/admin** con el backend local) e inicia sesión con la cuenta del administrador.
 
 | Página | Qué hace |
 |---|---|
@@ -139,6 +146,40 @@ Va dentro del backend: con el backend corriendo, abre **http://localhost:8080/ad
 | **Bitácora** (`/admin/eventos`) | Ingresos y denegados con filtros (fechas, resultado, portero, nombre o documento) y alertas de seguridad de los últimos 7 días |
 | **Usuarios** (`/admin/usuarios`) | Buscar cuentas; en la ficha, activar o desactivar (revocación inmediata) y cambiar la vigencia |
 | **Invitaciones y pases** (`/admin/pases`) | Aprobar o rechazar invitaciones de visitantes y crear pases para visitantes externos (QR en PNG para descargar) |
+
+---
+
+## Despliegue (Railway)
+
+Proyecto `merry-energy`, entorno `production`, con dos servicios: **MySQL** (sin acceso público) y **backend** (construido con `accesoseguro-backend/Dockerfile`). Plan Trial: 30 días desde el 13/12/2026; al terminar, los servicios se detienen salvo que se pase al plan Hobby.
+
+Las variables del servicio `backend` toman los datos de la base por referencia, así que la contraseña no está en ningún archivo:
+
+| Variable | Valor |
+|---|---|
+| `DB_URL` | `jdbc:mysql://${{MySQL.MYSQLHOST}}:${{MySQL.MYSQLPORT}}/accesoseguro?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true` |
+| `DB_USERNAME` | `${{MySQL.MYSQLUSER}}` |
+| `DB_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}` |
+| `ACCESOSEGURO_QR_VIGENCIASEGUNDOS` | `300` (vigencia del QR para la demo) |
+
+Operación desde la Mac con la CLI de Railway (`brew install railway`, `railway login` y `railway link` en la raíz del repositorio, una sola vez):
+
+- **Volver a desplegar el backend** tras un cambio:
+  ```bash
+  cd accesoseguro-backend
+  railway up . --path-as-root --service backend
+  ```
+- **Recargar los datos antes de una demo** (las vigencias se calculan desde el día de la carga). Abre un túnel SSH cifrado y la consola de MySQL; la primera vez pide registrar una llave SSH (`ssh-keygen -t ed25519`):
+  ```bash
+  railway connect MySQL
+  ```
+  ```sql
+  charset utf8mb4
+  source BD/01_esquema.sql
+  source BD/02_datos_prueba.sql
+  exit
+  ```
+- **Ver los logs:** `railway logs --service backend` o el panel de Railway.
 
 ---
 

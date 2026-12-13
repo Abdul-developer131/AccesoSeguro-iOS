@@ -2,7 +2,8 @@ import Foundation
 import FirebaseAuth
 
 nonisolated enum APIConfig {
-    static let baseURL = URL(string: "http://localhost:8080")!
+    // Para usar el backend local: http://localhost:8080
+    static let baseURL = URL(string: "https://backend-production-314049fe.up.railway.app")!
 }
 
 nonisolated enum APIError: LocalizedError {
